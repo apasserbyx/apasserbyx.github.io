@@ -1,0 +1,69 @@
+---
+layout: default
+section: tools
+tool_id: image
+tool_css: media
+title: 图片转换器
+description: 在浏览器本地压缩或缩放图片，转换 PNG、JPEG 和 WebP，并预览转换效果与文件体积。
+---
+<div class="wrap media-page">
+  <a class="subtle-link" href="/tools/"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg>工具箱</a>
+  <h1>图片转换器</h1>
+  <p class="media-intro">调整尺寸和画质，预览文件大小。图片只在本机处理。</p>
+  <noscript>请启用 JavaScript 后使用图片转换器。</noscript>
+  <div class="media-grid">
+    <div class="media-workspace">
+      <input id="image-file" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" hidden>
+      <div class="media-board image-board" id="image-drop">
+        <div id="image-empty">
+          <svg class="art" aria-hidden="true"><use href="#art-image"/></svg>
+          <h2>把图片拖到这里</h2>
+          <p>支持 PNG、JPEG、WebP，单张不超过 30 MB</p>
+          <button class="btn primary" type="button" data-pick>选择图片</button>
+          <button type="button" id="cloud-demo" class="cloud-demo">用透明云朵试一试</button>
+        </div>
+        <div id="image-stage" hidden>
+          <div class="image-figure">
+            <img id="image-preview" alt="图片转换预览">
+          </div>
+          <div class="image-changes">
+            <span id="image-name"></span>
+            <button type="button" data-pick>更换图片</button>
+            <button type="button" id="image-clear">移除</button>
+          </div>
+        </div>
+      </div>
+      <div class="media-caption" id="image-compare" hidden>
+        <span>原图 <strong id="image-before"></strong></span>
+        <span>输出 <strong id="image-after"></strong></span>
+      </div>
+    </div>
+    <div class="media-panel">
+      <fieldset class="media-field">
+        <legend>输出格式</legend>
+        <div class="media-choices">
+          <label><input type="radio" name="format" value="webp" checked>WebP</label>
+          <label><input type="radio" name="format" value="jpeg">JPEG</label>
+          <label><input type="radio" name="format" value="png">PNG</label>
+        </div>
+      </fieldset>
+      <label class="media-field" for="image-width">
+        <span>宽度 <small>等比缩放</small></span>
+        <span class="media-unit"><input type="number" min="1" step="1" id="image-width" inputmode="numeric" placeholder="原图宽度" disabled required><span>px</span></span>
+      </label>
+      <label class="media-field" for="image-quality" id="quality-row">
+        <span>画质 <output id="quality-value" for="image-quality">85%</output></span>
+        <input type="range" min="1" max="100" value="85" id="image-quality">
+      </label>
+      <label class="media-field media-color" id="color-row" hidden>
+        透明区域底色 <input type="color" id="image-color" value="#ffffff">
+      </label>
+      <p class="media-hint" id="format-note"></p>
+      <button id="image-save" class="btn primary" type="button" disabled>
+        <svg class="icon" aria-hidden="true"><use href="#i-save"/></svg>下载图片
+      </button>
+      <p class="media-status" id="image-status" role="status"></p>
+    </div>
+  </div>
+  <a href="/notes/pixels/" class="media-read"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>透明的天空，为什么变黑了？</a>
+</div>

@@ -1,0 +1,20 @@
+---
+layout: default
+section: archive
+title: 文章归档
+description: 浏览全部文章，按主题查找手记，或查看本机保存的收藏。
+---
+<div class="wrap narrow subpage">
+  <div class="page-bar">
+    <h1>文章归档</h1>
+    <button class="btn neutral" data-favorites aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-bookmark"/></svg>我的收藏</button>
+  </div>
+  <div class="archive-bar">{% include filters.html %}<button data-search class="subtle-link"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>搜索</button></div>
+  <div data-list class="archive">{% for post in site.posts %}
+    {% assign year = post.date | date: "%Y" %}
+    {% if year != previous %}<h2 data-year>{{ year }} 年</h2>{% endif %}
+    {% assign previous = year %}
+    {% include item.html %}
+  {% endfor %}</div>
+  <p data-empty hidden role="status"></p>
+</div>

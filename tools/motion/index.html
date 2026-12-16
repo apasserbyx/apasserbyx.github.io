@@ -1,0 +1,139 @@
+---
+layout: default
+section: tools
+tool_id: motion
+title: 动画实验台
+description: 逐帧对比两种跳跃方式，调节形变和回弹，找出一秒动画里的重量感。
+---
+<div class="wrap jump-lab">
+  <a href="/tools/" class="subtle-link"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg>工具箱</a>
+  <div class="jump-heading">
+    <h1>动画实验台</h1>
+    <a href="/notes/jump/" class="subtle-link"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>让跳跃有重量的 24 帧</a>
+  </div>
+  <p class="jump-intro">同一颗球，两种跳法。拖动下方的高度曲线，看看一秒里的每一帧。</p>
+  <noscript>请启用 JavaScript 播放动画与调整参数。</noscript>
+  <svg class="symbols" aria-hidden="true" width="0" height="0">
+    <defs>
+      <radialGradient id="jump-coral" cx=".33" cy=".24" r=".8">
+        <stop stop-color="#ffce7c"/><stop offset=".49" stop-color="#ff873b"/><stop offset=".83" stop-color="#f44236"/><stop offset="1" stop-color="#cc334c"/>
+      </radialGradient>
+      <linearGradient id="jump-cream" x2=".48" y2="1">
+        <stop stop-color="white"/><stop offset=".58" stop-color="#fff3d4"/><stop offset="1" stop-color="#ffc6aa"/>
+      </linearGradient>
+      <linearGradient id="jump-wall">
+        <stop stop-color="#3867b3"/><stop offset=".23" stop-color="#759eff"/><stop offset=".55" stop-color="#537ce4"/><stop offset="1" stop-color="#274694"/>
+      </linearGradient>
+      <g id="jump-ball">
+        <circle r="26" fill="url(#jump-coral)"/>
+        <path fill="url(#jump-cream)" d="M-25.6-4.5C-20-24-4-19 9-17Q13-9-2-10C-14-11-22-8-25.6-4.5M9-17Q24-10 25.8 3.4Q22.5 17 11 19.5Q20 10 9-17M9-17C8 1-11 9-21.5 14.6Q-18.8 19-13.6 22.2C4 17 16 0 9-17Z"/>
+        <ellipse cx="9" cy="-16" rx="5.2" ry="3.8" transform="rotate(25 9 -16)" fill="#fc5946" stroke="#e34437"/>
+        <ellipse cx="-11" cy="-15" rx="7" ry="3.7" transform="rotate(-30 -11 -15)" fill="white" opacity=".58"/>
+        <circle r="25.6" fill="none" stroke="#a83c42" stroke-opacity=".18"/>
+      </g>
+      <g id="jump-plinth">
+        <ellipse cy="250" rx="76" ry="9" fill="#073d65" opacity=".25"/>
+        <path d="M-71 228V241a71 13 0 0 0 142 0V228" fill="url(#jump-wall)"/>
+        <ellipse cy="230" rx="71" ry="13" fill="#c4edff"/>
+        <ellipse cy="227" rx="71" ry="13" fill="#f9fcff"/>
+        <ellipse cy="227" rx="61" ry="9.8" fill="#e2efff" stroke="#c4dfff"/>
+      </g>
+    </defs>
+  </svg>
+  <div class="jump-bench">
+    <section class="jump-screen" aria-label="跳跃对比">
+      <div class="jump-scene">
+        <svg class="jump-view" viewBox="0 0 800 330" preserveAspectRatio="none" aria-hidden="true">
+          <path class="jump-island" d="M0 183L40 198l15 14 30 8 39-4 85 33 42-7 106 7 74-17 37 7 85-26 44 6 46-30 20 2 25-9 34 6 31-29 47 5V268H0Z"/>
+          <path class="jump-hills" d="M0 204L45 212 109 250H268L342 237 380 249 480 253 670 228 715 212 757 215 800 190V269H0Z"/>
+          <path fill="var(--water)" d="M0 253h800v77H0z"/>
+          <path fill="var(--deep)" d="M0 290q70-10 130 0t130 1 130 0 130-1 130 0 150 3v37H0Z"/>
+          <g stroke="#edffff" stroke-linecap="round" fill="none">
+            <path opacity=".68" d="M0 254H800M15 261h60m8 0h22m198 2h43m-63 9h40m50 14h31m30-15h25m13 1h51m135-6h103m-51 10h70M0 305h52m1-5h47m221 9h26m17-4h41m5 9h75m225-26h34m-15 23h69"/>
+            <path opacity=".36" stroke-width="3" d="M65 281h41m-58 0h6m237 2h14m-285 40h71m171-5h49m41-33h23m82-1h32m21 0h6m184 38h67m-24-20h26"/>
+          </g>
+        </svg>
+        <svg class="jump-clouds" viewBox="0 0 800 180" aria-hidden="true">
+          <path fill="currentColor" d="M-30 75c7-54 63-57 73-13q30-13 34 12l45 7H-30ZM252 160q12-12 21-8c2-26 38-28 44-6q24-15 31 8l29 6ZM650 107l48-6q8-30 36-20c7-58 80-46 82-15v41Z"/>
+          <path class="jump-gulls" d="M59 126q9-3 14 4 2-10 12-12M94 101q6-1 11 4 1-7 10-9M713 151q-8-3-13 2-2-9-8-11" fill="none" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+        <div class="jump-lane jump-linear">
+          <h2>匀速往返</h2>
+          <svg viewBox="-84 0 168 264" aria-hidden="true">
+            <use href="#jump-plinth"/>
+            <ellipse class="jump-shadow" cy="228" rx="26" ry="6" fill="#153965"/>
+            <g class="jump-trail" visibility="hidden">
+              <use href="#jump-ball" opacity=".12"/>
+              <use href="#jump-ball" opacity=".32"/>
+            </g>
+            <use class="jump-subject" href="#jump-ball" transform="translate(0 202)"/>
+          </svg>
+        </div>
+        <div class="jump-lane jump-natural">
+          <h2>自然跳跃</h2>
+          <svg viewBox="-84 0 168 264" aria-hidden="true">
+            <use href="#jump-plinth"/>
+            <ellipse class="jump-shadow" cy="228" rx="26" ry="6" fill="#153965"/>
+            <g class="jump-trail" visibility="hidden">
+              <use href="#jump-ball" opacity=".12"/>
+              <use href="#jump-ball" opacity=".32"/>
+            </g>
+            <use class="jump-subject" href="#jump-ball" transform="translate(0 202)"/>
+          </svg>
+        </div>
+      </div>
+      <div class="jump-console">
+        <div class="jump-playback">
+          <button id="jump-prev" type="button" aria-label="上一帧" title="上一帧"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5v14m14-14L9 12l10 7Z"/></svg></button>
+          <button id="jump-play" class="btn primary" type="button"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span>播放</span></button>
+          <button id="jump-next" type="button" aria-label="下一帧" title="下一帧"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M19 5v14M5 5l10 7-10 7Z"/></svg></button>
+          <span class="jump-count"><b id="jump-current">04</b> / 24 帧</span>
+          <select id="jump-speed" aria-label="播放速度">
+            <option value="0.25">0.25×</option>
+            <option value="0.5">0.5×</option>
+            <option value="1" selected>1×</option>
+          </select>
+        </div>
+        <div class="jump-plot">
+          <div aria-hidden="true">
+            <svg viewBox="0 0 230 64" preserveAspectRatio="none">
+              <path d="M0 58H230M0 33H230M0 8H230" fill="none" stroke="var(--line)" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/>
+              <polyline id="jump-line" fill="none" stroke="var(--linear)" stroke-dasharray="6 4" stroke-width="2" vector-effect="non-scaling-stroke"/>
+              <polyline id="jump-arc" fill="none" stroke="var(--natural)" stroke-width="2.4" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+            </svg>
+            <span class="jump-cursor"></span>
+          </div>
+          <input type="range" id="jump-frame" min="1" max="24" value="4" aria-label="逐帧查看" aria-describedby="jump-caption">
+        </div>
+        <p id="jump-caption">虚线表示匀速往返，实线表示自然跳跃。曲线越高，球底离地越远。</p>
+      </div>
+    </section>
+    <section class="jump-side" aria-label="自然跳跃设置">
+      <div class="jump-section">
+        <h2>自然跳跃</h2>
+        <button id="jump-reset" type="button">重置</button>
+      </div>
+      <div class="jump-param">
+        <label for="jump-shape">形变幅度</label><span id="jump-shape-value">30%</span>
+        <input type="range" min="0" max="45" value="30" id="jump-shape">
+      </div>
+      <div class="jump-param">
+        <label for="jump-bounce">回弹高度</label><span id="jump-bounce-value">12%</span>
+        <input type="range" min="0" max="30" value="12" id="jump-bounce">
+      </div>
+      <label class="jump-toggle"><input type="checkbox" id="jump-trace">显示前两帧残影</label>
+      <div class="jump-keys">
+        <h2>观察关键帧</h2>
+        <div>
+          <button type="button" data-frame="4">蓄力</button>
+          <button type="button" data-frame="5">蹬地</button>
+          <button type="button" data-frame="11">顶点</button>
+          <button type="button" data-frame="17">触地</button>
+          <button type="button" data-frame="18">压缩</button>
+          <button type="button" data-frame="20">回弹</button>
+        </div>
+        <p id="jump-tip" role="status"></p>
+      </div>
+    </section>
+  </div>
+</div>

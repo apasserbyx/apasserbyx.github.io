@@ -1,0 +1,49 @@
+---
+layout: default
+section: tools
+tool_id: focus
+title: 潮汐专注钟
+description: 设置专注和休息时长，在昼夜海岸与海浪声里专心做一件事。计时进度留在当前浏览器。
+---
+<div class="wrap focus-lab">
+  <a class="subtle-link" href="/tools/"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg>工具箱</a>
+  <div class="focus-heading">
+    <h1>潮汐专注钟</h1>
+    <label class="focus-duration">
+      <span id="focus-label">专注时长</span>
+      <input type="number" inputmode="numeric" id="focus-minutes" min="1" max="180" step="1" value="25" required>
+      分钟
+    </label>
+  </div>
+  <section class="scene focus-stage" aria-label="计时器">
+    {% include scene.html %}
+    <button type="button" id="focus-immersive" aria-pressed="false">
+      <svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg><span>沉浸模式</span>
+    </button>
+    <div class="focus-controls">
+      <div class="focus-modes" role="group" aria-label="计时模式">
+        <button type="button" data-phase="focus" aria-pressed="true">专注</button>
+        <button type="button" data-phase="rest" aria-pressed="false">休息</button>
+      </div>
+      <div role="timer" id="focus-time" aria-live="off">25:00</div>
+      <div class="focus-wake" aria-hidden="true">
+        <svg viewBox="0 0 34 34">
+          <path fill="#fff" d="M17 3v20H5q8-10 12-20M20 8v15h10Q24 17 20 8"/>
+          <path fill="currentColor" d="M18 2h2v23h-2zm-16 23h31l-6 7H9z"/>
+        </svg>
+      </div>
+      <p id="focus-status" role="status">留出 25 分钟，专心做一件事。</p>
+      <div class="focus-actions">
+        <button class="btn primary" id="focus-action" type="button">
+          <svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span>开始专注</span>
+        </button>
+        <button class="btn glass" type="button" id="focus-reset">重置</button>
+      </div>
+    </div>
+  </section>
+  <noscript>请在浏览器中启用 JavaScript 以使用专注钟。</noscript>
+  <div class="focus-foot">
+    <p id="focus-tip">专注和休息可分别设置 1 至 180 分钟。</p>
+    <a href="/notes/time/" class="subtle-link"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>切到后台，倒计时为什么会变慢？</a>
+  </div>
+</div>

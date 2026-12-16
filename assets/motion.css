@@ -1,0 +1,117 @@
+/* Motion lab. The scene uses one coordinate system for both balls. */
+.jump-lab {
+  --linear:#2460dc; --natural:#d04b23;
+  --water:#5ac7ec; --deep:#38addf; --islands:#91cadd; --hills:#6daebf;
+  max-width:1140px; margin-top:clamp(24px,3vw,48px);
+}
+[data-theme=night] .jump-lab {
+  --linear:#7caaff; --natural:#ff906b;
+  --water:#205d9a; --deep:#16457f; --islands:#304886; --hills:#26386a;
+}
+.jump-heading,.jump-section,.jump-playback,.jump-toggle { display:flex; align-items:center }
+.jump-heading,.jump-section { justify-content:space-between; gap:12px }
+.jump-heading { margin:10px 0 7px; flex-wrap:wrap }
+.jump-heading .subtle-link { color:var(--blue) }
+.jump-heading .subtle-link:hover { text-decoration:underline }
+.jump-intro { color:var(--text); margin-bottom:24px }
+.jump-bench { display:grid; grid-template-columns:minmax(0,1fr) clamp(280px,26vw,330px); gap:24px }
+.jump-screen,.jump-side { border:1px solid var(--line); background:var(--paper); box-shadow:var(--shadow); border-radius:20px }
+.jump-screen { overflow:hidden; display:flex; flex-direction:column }
+.jump-scene {
+  display:flex; min-height:clamp(284px,42vh,440px); flex:1;
+  position:relative; isolation:isolate; overflow:hidden;
+  background:linear-gradient(#85cffe,#dff8ff 66%,#fff3d7 77%,var(--water) 77%);
+}
+.jump-view,.jump-clouds { position:absolute; width:100%; top:0; z-index:-1 }
+.jump-view { height:100% }
+.jump-island { fill:var(--islands) }
+.jump-hills { fill:var(--hills) }
+.jump-clouds { top:12%; color:#ffffffad }
+.jump-gulls { stroke:#5081ad }
+[data-theme=night] .jump-scene {
+  background:
+    radial-gradient(circle at 28% 22%,#fff 1px,transparent 1.4px) 0 0/137px 96px,
+    radial-gradient(circle at 52% 59%,#ffecca 1px,transparent 1.4px) 0 0/212px 147px,
+    linear-gradient(#0b1951,#2254a0 45%,#9678b8 76%,var(--water) 76%);
+}
+[data-theme=night] .jump-clouds { color:#dcd7ff30 }
+[data-theme=night] .jump-gulls { stroke:#ccdeff }
+.jump-lane { position:relative; width:50%; display:flex; flex-direction:column; align-items:center }
+.jump-lane:first-of-type::after { content:""; position:absolute; right:0; top:6%; height:88%; border-right:1px dashed #ffffffbf }
+.jump-lane h2 {
+  display:flex; gap:8px; align-items:center; font-size:.94rem; line-height:1.5;
+  color:var(--ink); background:var(--paper); padding:6px 14px; border-radius:40px;
+  margin-top:19px; box-shadow:0 2px 10px #152b5910;
+}
+.jump-lane h2::before { content:""; width:20px; height:0; border-top:3px dashed var(--linear) }
+.jump-natural h2::before { border-top:3px solid var(--natural) }
+.jump-lane svg { position:absolute; width:100%; height:calc(100% - 55px); bottom:0; display:block }
+.jump-console { padding:18px 24px 20px }
+.jump-playback { gap:4px }
+.jump-playback button { display:grid; place-items:center; width:40px; height:42px }
+.jump-playback .btn { display:flex; width:auto; min-height:42px; padding:0 17px; gap:7px }
+.jump-playback select {
+  appearance:none; margin-left:auto; font-size:.93rem; font-variant-numeric:tabular-nums;
+  border:1px solid var(--line); border-radius:10px; background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%2372859d' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 11px center/11px 8px;
+  padding:6px 30px 6px 11px; cursor:pointer;
+}
+.jump-count { margin-left:8px; font-variant-numeric:tabular-nums; color:var(--muted); font-size:.92rem; white-space:nowrap }
+.jump-count b { color:var(--ink); font-size:1.08rem }
+.jump-plot { position:relative; margin:16px 0 12px; border-radius:8px }
+.jump-plot:focus-within { outline:3px solid #4e9dff; outline-offset:3px }
+.jump-plot>div { position:relative; height:66px; margin:0 9px }
+.jump-plot svg { width:100%; height:100%; display:block; overflow:visible }
+.jump-cursor { position:absolute; inset:0 auto 0 13.0435%; width:2px; background:var(--ink); transform:translateX(-50%) }
+.jump-cursor::before { content:""; position:absolute; left:-6px; top:-2px; width:14px; height:10px; background:var(--ink); border-radius:3px 3px 6px 6px }
+.jump-plot input { position:absolute; inset:0; margin:0; width:100%; height:100%; opacity:0; appearance:none; cursor:ew-resize; touch-action:pan-y }
+.jump-plot input::-webkit-slider-thumb { appearance:none; width:18px; height:100% }
+.jump-plot input::-moz-range-thumb { width:18px; border:0 }
+#jump-caption,#jump-tip { font-size:.875rem; line-height:1.7; color:var(--muted) }
+.jump-side { padding:20px 24px; min-width:0 }
+.jump-side h2 { font-size:1.14rem }
+.jump-section button { color:var(--blue); padding:5px; font-size:.92rem }
+.jump-section button:hover { text-decoration:underline }
+.jump-param { margin-top:18px; display:grid; grid-template-columns:1fr auto; align-items:center; gap:4px; color:var(--text) }
+.jump-param span { color:var(--blue); font-weight:600; font-variant-numeric:tabular-nums }
+.jump-param input { width:100%; height:26px; margin:0; grid-column:1/-1 }
+.jump-side input { cursor:pointer; accent-color:var(--blue) }
+.jump-toggle { margin-top:15px; gap:10px; cursor:pointer; color:var(--text); width:fit-content }
+.jump-toggle input { width:18px; height:18px; margin:0 }
+.jump-keys { border-top:1px solid var(--line); margin-top:24px; padding-top:22px }
+.jump-keys>div { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:14px 0 }
+.jump-keys button { border-radius:9px; background:var(--surface); font-size:.93rem; padding:8px 0; color:var(--text) }
+.jump-keys button[aria-current=true],.jump-keys button:hover { color:var(--blue); background:var(--faint); box-shadow:inset 0 0 0 1px var(--blue) }
+#jump-tip { min-height:3.4em }
+@media(max-width:920px) {
+  .jump-bench { grid-template-columns:1fr; gap:18px }
+  .jump-side { display:grid; grid-template-columns:1fr 1fr; column-gap:26px }
+  .jump-keys { grid-column:2; grid-row:1/5; margin:0; padding:0 0 0 26px; border:0; border-left:1px solid var(--line) }
+  .jump-screen { min-width:0 }
+}
+@media(max-width:620px) {
+  .jump-lab { position:relative; margin-bottom:45px }
+  .jump-heading .subtle-link { position:absolute; bottom:-48px; left:0 }
+  .jump-intro { margin-bottom:17px; font-size:.96rem }
+  .jump-scene { min-height:clamp(252px,75vw,326px) }
+  .jump-lane svg { height:calc(100% - 47px) }
+  .jump-clouds { width:135%; left:-18%; top:22% }
+  .jump-lane h2 { margin-top:14px; font-size:.84rem; padding:5px 11px }
+  .jump-console { padding:13px 14px }
+  .jump-playback { gap:0 }
+  .jump-playback button { width:36px }
+  .jump-playback .btn { width:42px; padding:0 }
+  .jump-playback .btn span { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden }
+  .jump-playback select { font-size:.875rem; padding-left:7px; padding-right:22px; background-position:right 6px center }
+  .jump-count { margin-left:4px; font-size:.84rem }
+  .jump-count b { font-size:.96rem }
+  .jump-plot { margin:10px 0 6px }
+  .jump-plot>div { height:48px }
+  #jump-caption { font-size:.83rem }
+  .jump-side { padding:16px 20px; display:block }
+  .jump-param { margin-top:13px }
+  .jump-keys { border:0; border-top:1px solid var(--line); margin-top:18px; padding:17px 0 0 }
+}
+@media(max-width:350px) {
+  .jump-console { padding-inline:8px }
+  .jump-playback button { width:30px }
+}

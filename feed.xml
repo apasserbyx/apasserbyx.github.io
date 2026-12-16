@@ -1,0 +1,23 @@
+---
+layout: null
+---
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>{{ site.title | xml_escape }}</title>
+  <link>{{ site.url }}/</link>
+  <atom:link href="{{ site.url }}/feed.xml" rel="self" type="application/rss+xml"/>
+  <description>{{ site.description | xml_escape }}</description>
+  <language>zh-CN</language>
+{% for post in site.posts limit:30 %}{% unless post.sample %}
+  <item>
+    <title>{{ post.title | xml_escape }}</title>
+    <link>{{ site.url }}{{ post.url }}</link>
+    <guid>{{ site.url }}{{ post.url }}</guid>
+    <pubDate>{{ post.date | date_to_rfc822 }}</pubDate>
+    <category>{{ post.topic | xml_escape }}</category>
+    <description>{% assign abs_link = site.url | prepend: 'href="' | append: '/' %}{% assign abs_img = site.url | prepend: 'src="' | append: '/' %}{{ post.content | replace: 'href="/', abs_link | replace: 'src="/', abs_img | xml_escape }}</description>
+  </item>
+{% endunless %}{% endfor %}
+</channel>
+</rss>

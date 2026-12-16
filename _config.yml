@@ -1,5 +1,21 @@
-title: Passerby 的博客
+title: Passerby · 漫游实验室
+description: 开发手记、AI 动画实验、生活随笔与打开就能用的创作工具。
+url: https://apasserbyx.github.io
 timezone: Asia/Shanghai
 markdown: kramdown
 future: true
-exclude: [README.md]
+defaults:
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: post
+      section: archive
+      topic: 技术笔记
+exclude:
+  - README.md
+  - DESIGN.md
+  - Gemfile
+  - Gemfile.lock
+  - vendor
+  - tests

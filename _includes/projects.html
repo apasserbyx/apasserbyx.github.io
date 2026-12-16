@@ -1,0 +1,13 @@
+<div class="projects-grid">
+{% for project in site.data.projects %}
+  <article id="{{ project.repo }}" class="project">
+    <div class="project-name"><svg class="art" aria-hidden="true"><use href="#art-{{ project.icon }}"/></svg><h3>{{ project.name }}</h3></div>
+    <span class="language" data-lang="{{ project.tech }}">{{ project.tech }}</span>
+    <p>{{ project.about }}</p>
+    <div class="project-actions">
+      <a href="https://github.com/apasserbyx/{{ project.repo }}" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>查看源码</a>
+      {% if project.link %}<a href="{{ project.link }}">{{ project.demo }}</a>{% endif %}
+    </div>
+  </article>
+{% endfor %}
+</div>

@@ -1,0 +1,124 @@
+/* A small sail marks elapsed time against the horizon. */
+.focus-lab { margin-top:clamp(24px,3.5vw,50px) }
+.focus-heading,.focus-foot,.focus-actions,.focus-duration,#focus-immersive {
+  display:flex; align-items:center; gap:12px;
+}
+.focus-heading,.focus-foot { justify-content:space-between; flex-wrap:wrap }
+.focus-heading { margin:12px auto 26px }
+.focus-duration { gap:10px; color:var(--text); font-size:.94rem }
+.focus-duration input {
+  font-size:1rem; font-weight:650; color:var(--ink); text-align:center;
+  width:5rem; height:42px; border-radius:10px; border:1px solid var(--line);
+  background:var(--surface); padding:.35rem;
+}
+.focus-duration input:invalid { border-color:#da4747 }
+.focus-duration input:disabled { opacity:.7 }
+.focus-stage {
+  --tide:#155dc7; --track:#124f9b31; --scrim:#e5f7ffab;
+  --mist:#ffffffba; --bubble:white; --deck:#112643;
+  display:grid; align-items:center; position:relative; border-radius:24px;
+  min-height:clamp(450px,38vw,575px);
+}
+[data-theme=night] .focus-stage {
+  --tide:#9ddbff; --track:#cdeaff5c; --scrim:#001544c7;
+  --mist:#061a47ad; --bubble:#2856a1; --deck:#fff;
+}
+.focus-stage .landscape {
+  background-position:68% 50%;
+  background-image:linear-gradient(90deg,var(--scrim) 0%,var(--scrim) 26%,transparent 65%),var(--sea);
+}
+.focus-stage .listen { bottom:20px; right:24px; min-height:40px }
+#focus-immersive {
+  position:absolute; top:20px; right:24px; z-index:1;
+  padding:9px 15px; gap:8px; font-size:.9rem; font-weight:550;
+  line-height:1.4; color:var(--deck); border-radius:24px;
+  background:var(--mist); border:1px solid #ffffff69; backdrop-filter:blur(12px);
+}
+#focus-immersive .icon { width:17px; height:17px }
+#focus-immersive:hover { background:var(--bubble) }
+.focus-controls {
+  width:min(44%,520px); text-align:center; color:var(--deck); margin-left:4%; padding:44px 0;
+}
+.focus-modes {
+  display:inline-flex; gap:3px; padding:4px; border-radius:30px;
+  border:1px solid #ffffff60; background:var(--mist); backdrop-filter:blur(12px);
+}
+.focus-modes button {
+  color:var(--deck); min-width:5.2rem; min-height:37px; font-size:.95rem;
+  line-height:1.25; font-weight:600; padding:7px 18px; border-radius:24px;
+}
+.focus-modes button[aria-pressed=true] {
+  color:var(--tide); background:var(--bubble); box-shadow:0 2px 9px #1134641c; opacity:1;
+}
+#focus-time {
+  font:620 clamp(4.6rem,7.5vw,7rem)/1.1 "Segoe UI",Arial,sans-serif;
+  font-variant-numeric:tabular-nums; letter-spacing:-.055em; margin:17px 0 30px;
+}
+.focus-wake {
+  width:72%; max-width:310px; height:4px; position:relative; margin:auto;
+  background:var(--track); color:var(--tide); border-radius:3px;
+}
+.focus-wake::before {
+  content:""; display:block; height:100%; width:var(--elapsed,0%); border-radius:3px;
+  background:currentColor; transition:width .55s linear;
+}
+.focus-wake svg {
+  position:absolute; bottom:5px; left:var(--elapsed,0%); width:29px; height:29px;
+  transform:translateX(-50%); transition:left .55s linear; filter:drop-shadow(0 1px 2px #07366321);
+}
+.focus-stage[data-state=running] .focus-wake svg { animation:focus-bob 4.6s ease-in-out infinite }
+@keyframes focus-bob {
+  0%,100% { transform:translateX(-50%) rotate(2deg) }
+  50% { transform:translate(-50%,-3px) rotate(-4deg) }
+}
+#focus-status { margin:20px 0 25px; font-size:1.03rem; font-weight:540 }
+.focus-stage[data-state=done] #focus-status { font-weight:700 }
+.focus-actions { justify-content:center }
+#focus-action { min-width:9.2rem }
+#focus-action .icon { width:17px }
+#focus-reset { border:1px solid #ffffff66; backdrop-filter:blur(10px) }
+.focus-foot { font-size:.925rem; color:var(--muted); margin-top:22px }
+.focus-foot a { color:var(--blue) }
+.focus-foot a:hover { text-decoration:underline; text-underline-offset:.22em }
+.focus-immersive { overflow:hidden }
+.focus-immersive :is(.masthead,.footer,.skip,.focus-lab>.subtle-link,.focus-heading,.focus-foot) { display:none }
+.focus-immersive .focus-stage { position:fixed; inset:0; z-index:10; border-radius:0; min-height:0; overflow:auto }
+.focus-immersive .focus-stage .landscape { position:fixed; background-position:83% center }
+.focus-immersive .focus-controls { padding-block:90px }
+
+@media (max-width:960px) {
+  .focus-controls { width:50%; margin-left:1% }
+  .focus-stage .landscape { background-position:81% center }
+}
+@media (max-width:720px) {
+  .focus-heading { margin-bottom:18px }
+  .focus-heading h1 { font-size:1.7rem }
+  .focus-duration { gap:6px }
+  .focus-duration input { width:4.35rem }
+  .focus-stage { min-height:572px; align-items:start; border-radius:18px }
+  .focus-stage .landscape {
+    background-position:86% center;
+    background-image:linear-gradient(180deg,var(--scrim) 0%,var(--scrim) 43%,transparent 60%),var(--sea);
+  }
+  .focus-stage .listen { bottom:15px; left:14px; right:auto }
+  #focus-immersive { right:14px; top:14px; padding:9px 12px }
+  .focus-controls { width:100%; padding:62px 10px 150px; margin:0 }
+  #focus-time { font-size:clamp(3.65rem,16vw,4.25rem); margin:6px 0 25px }
+  .focus-wake { max-width:240px }
+  #focus-status { font-size:.94rem; margin:11px 0 13px }
+  .focus-foot { align-items:flex-start; flex-direction:column }
+  .focus-immersive .focus-controls { padding:clamp(62px,calc(50dvh - 245px),160px) 10px 84px }
+  .focus-immersive .focus-stage .landscape { background-position:84% center }
+  .focus-immersive .focus-stage .listen { bottom:12px }
+  [data-theme=night] #focus-reset { background:#0a254fc9 }
+}
+@media (max-width:410px) {
+  .focus-heading { gap:9px }
+  .focus-heading h1 { font-size:1.45rem }
+  .focus-duration { font-size:.86rem }
+  .focus-actions { gap:8px }
+  .focus-actions .btn { padding-inline:14px }
+}
+@media (max-height:520px) and (min-width:721px) {
+  .focus-immersive .focus-controls { padding-block:24px }
+}

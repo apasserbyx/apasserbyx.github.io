@@ -1,0 +1,34 @@
+---
+layout: default
+---
+<div class="progress" aria-hidden="true"></div>
+<article class="wrap narrow subpage post" data-topic="{{ page.topic | escape }}">
+  <a href="/archive/" class="subtle-link"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>文章归档</a>
+  <h1>{{ page.title | escape }}</h1>
+  <div class="post-bar">
+    <div class="meta">
+      <span class="topic">{{ page.topic | escape }}</span>
+      <time datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: "%Y.%m.%d" }}</time>
+      {% if page.minutes %}<span class="read-time"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>{{ page.minutes }} 分钟</span>{% endif %}
+      {% if page.sample %}示例{% endif %}
+    </div>
+    <div class="post-actions">
+      <button class="icon-btn bookmark" data-save="{{ page.url }}" title="收藏文章" aria-label="收藏文章" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-bookmark"/></svg></button>
+      <button class="icon-btn" data-copy="{{ page.url }}" aria-label="复制文章链接" title="复制文章链接"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></button>
+    </div>
+  </div>
+  <details id="toc" hidden><summary>文章目录</summary><ol></ol></details>
+  <div class="prose">{{ content }}</div>
+  {% for tool in site.data.tools %}
+    {% if page.tool == tool.id %}
+    <a class="tool-row related-tool" href="/tools/{{ tool.id }}/">
+      <svg class="art" aria-hidden="true"><use href="#art-{{ tool.id }}"/></svg>
+      <div><h3>{{ tool.title }}</h3><p>{{ tool.short }}</p></div><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
+    </a>
+    {% endif %}
+  {% endfor %}
+  <div class="post-nav">
+    <a class="subtle-link" href="/archive/">所有文章</a>
+    <a class="subtle-link" target="_blank" rel="noopener" href="https://github.com/apasserbyx/apasserbyx.github.io/edit/main/{{ page.path | escape }}"><svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg>编辑文章</a>
+  </div>
+</article>

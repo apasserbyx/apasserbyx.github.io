@@ -1,0 +1,45 @@
+---
+layout: default
+section: tools
+tool_id: postcard
+tool_css: media
+title: 海岸明信片
+description: 选一片晴朗或星光下的海，写下寄语、署名和日期，在浏览器中生成一张高清明信片。
+---
+<div class="wrap media-page">
+  <a class="subtle-link" href="/tools/"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg>工具箱</a>
+  <h1>海岸明信片</h1>
+  <p class="media-intro">把今天想说的话，写在海的另一边。</p>
+  <noscript>请启用 JavaScript 后制作明信片。</noscript>
+  <div class="media-grid">
+    <div class="media-workspace">
+      <div class="media-board postcard-board">
+        <canvas id="postcard-preview" width="2160" height="1440" role="img" aria-label="海岸明信片预览">海岸明信片预览</canvas>
+      </div>
+      <div class="media-caption"><span>实时预览</span><span>2160 × 1440 px · PNG</span></div>
+    </div>
+    <div class="media-panel">
+      <fieldset class="media-field">
+        <legend>选一片海</legend>
+        <div class="media-choices">
+          <label><input type="radio" name="coast" value="coast" checked><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg>晴日</label>
+          <label><input type="radio" name="coast" value="night"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg>星夜</label>
+        </div>
+      </fieldset>
+      <label class="media-field" for="postcard-message">
+        <span>寄语 <small id="postcard-length"></small></span>
+        <textarea id="postcard-message" maxlength="96" rows="4" placeholder="写一段想寄出的话" autocomplete="off" required>路过一片安静的海，
+想把这里的风也寄一份给你。</textarea>
+      </label>
+      <div class="postcard-byline">
+        <label class="media-field">署名<input id="postcard-author" type="text" maxlength="18" placeholder="可选" autocomplete="off"></label>
+        <label class="media-field">日期<input id="postcard-date" type="date" min="0001-01-01" max="9999-12-31" required></label>
+      </div>
+      <button id="postcard-save" type="button" class="btn primary" disabled>
+        <svg class="icon" aria-hidden="true"><use href="#i-save"/></svg>下载明信片
+      </button>
+      <p class="media-status" id="postcard-status" role="status"></p>
+    </div>
+  </div>
+  <a href="/notes/walk/" class="media-read"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>散步回来，给今天写张明信片</a>
+</div>
