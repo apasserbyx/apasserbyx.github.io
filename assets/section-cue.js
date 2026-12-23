@@ -16,7 +16,7 @@
     current = el
     el.setAttribute('aria-hidden', 'true')
     const bottom = document.querySelector('.masthead, header')?.getBoundingClientRect().bottom || 64
-    el.style.cssText = 'position:fixed;right:5vw;z-index:9999;pointer-events:none;user-select:none;color:#101010;font:900 clamp(32px,4vw,58px)/1.2 sans-serif;letter-spacing:.05em;text-shadow:0 0 5px #fff;text-align:left'
+    el.style.cssText = 'position:fixed;left:5vw;z-index:9999;pointer-events:none;user-select:none;color:#101010;font:900 clamp(32px,4vw,58px)/1.2 sans-serif;letter-spacing:.05em;text-shadow:0 0 5px #fff;text-align:left'
     el.style.top = Math.max(12, Math.min(bottom + 14, innerHeight * .3)) + 'px'
     if (getComputedStyle(document.body).color.match(/^rgb\(2[0-5]\d,/)) {
       el.style.color = '#fff'
