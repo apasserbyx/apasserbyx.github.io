@@ -146,38 +146,41 @@
       function tick(now){
         const t=Math.max(0,(now-start)/1000)
         if(t>=2.8){finish();return}
-        frame.style.opacity=1-smooth((t-2.58)/.22)
+        frame.style.opacity=1-smooth((t-2.46)/.34)
         caption.style.opacity=smooth((t-.3)/.28)
-        if(t>=2.54){
+        if(t>=2.55){
           canvas.hidden=true
           logo.style.visibility='visible'
         } else {
           ctx.clearRect(-350,-120,700,240)
-          const b=smooth((t-.86)/.35)*(1-smooth((t-1.37)/.36))
+          const b=smooth((t-.80)/.46)*(1-smooth((t-1.32)/.48))
           ctx.lineWidth=3.3-1.2*b
           segments.forEach((seg,k)=>{
             const h=smooth((t-.03-.013*Math.abs(k-12))/.39)
             if(!h)return
-            const q=smooth((t-.69-.006*k)/.38)*(1-smooth((t-1.96-.006*(24-k))/.43))
-            const swing=sin(q*PI)*sin(4*k+q*2)
+            ctx.globalAlpha=smooth(h*4)
+            const q=smooth((t-.54-.005*k)/.60)*(1-smooth((t-1.82-.005*(24-k))/.60))
+            const swing=sin(q*PI)*sin(.52*k+1.4*q)
             const w=word[k], center=w.reduce((s,p)=>s+p[0],0)/w.length
             const front=[], back=[], patch=[]
             seg.forEach(([x,y,a],i)=>{
               const u=samples[i]
-              const px=(h*w[i][0]+(1-h)*(center+14*(u-.5)))*(1-q)+q*x+9*swing
-              const py=h*w[i][1]*(1-q)+q*y+17*swing
-              const d=b*cos(a/2+3*(t-1.2)), dx=d*8*sin(a),dy=d*19
+              const px=(h*w[i][0]+(1-h)*(center+14*(u-.5)))*(1-q)+q*x+6*swing
+              const py=h*w[i][1]*(1-q)+q*y+11*swing
+              const d=b*q*cos(a/2+3*(t-1.2)), dx=d*8*sin(a),dy=d*19
               front.push([px+dx,py+dy])
               back.push([px-dx,py-dy])
               patch.push([px-u*dx,py-u*dy])
             })
             const c=[3,12,20].indexOf(k)
-            if(c>=0 && b>.03) draw(front.concat(patch.reverse()),colors[c],true)
-            draw(front,'#101010')
-            if(b>0)draw(back,'#101010')
-            if(q>.1 && q<.92 && k%4===1){
+            if(c>=0 && b>0) draw(front.concat(patch.reverse()),colors[c],true)
+            draw(front,'#101010');ctx.globalAlpha=1
+            if(b>0){ctx.globalAlpha=smooth(b*5);draw(back,'#101010');ctx.globalAlpha=1}
+            if(q>0 && q<1 && k%4===1){
+              ctx.globalAlpha=sin(PI*q)**2
               const [x,y]=front[20]
               draw([front[0],front[20],[x+9*sin(q*PI),y+12*sin(q*PI)]],colors[k%3],true)
+              ctx.globalAlpha=1
             }
           })
           if(t>1.05 && t<2.04)colors.forEach((color,i)=>{
