@@ -448,7 +448,7 @@ def main():
     result=dict(old,schema_version=5,rows=rows,quality=quality,aliases=aliases,alias_provenance=alias_provenance,related=related,sources=sources_from_health(health),health=dict(as_of=now.isoformat() if not args.migrate_only else old.get('health',{}).get('as_of'),channels=list(health.values())))
     review_file=BASE/'event_review.json'
     review=json.loads(review_file.read_text(encoding='utf8')) if review_file.exists() else {}
-    result.update(build_event_index(old,rows,quality,aliases,related,review,observed_urls-seed_history if not args.migrate_only else set(),now))
+    result.update(build_event_index(old,rows,quality,aliases,related,review,observed_urls-seed_history if not args.migrate_only else set(),now,record_memberships=bool(not args.migrate_only and ok and scanned)))
     if not args.migrate_only:
         total=group_channels(list(health.values()))
         result['scan']=dict(status='failed' if not ok else 'partial' if total['failed'] else 'ok',attempted_at=now.isoformat(),attempted=total['attempted'],succeeded=total['succeeded'],failed=total['failed'],items=scanned,matched=matched_auto,new_matches=len(new_seen),reviewed_seeded=len(found)-matched_auto,verified=sum(c['verified'] for c in health.values() if c['transport']=='DETAIL'))

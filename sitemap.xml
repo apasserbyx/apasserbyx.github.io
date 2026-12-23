@@ -8,6 +8,9 @@ layout: null
 {% endunless %}{% endfor %}
 {% assign finfirst_page = site.html_pages | where: "url", "/finfirst/" | first %}
 {% unless finfirst_page %}<url><loc>{{ site.url }}/finfirst/</loc></url>{% endunless %}
+{% for file in site.static_files %}{% if file.path contains '/finfirst/reports/' and file.name == 'index.html' %}
+<url><loc>{{ site.url }}{{ file.path | remove: 'index.html' | xml_escape }}</loc></url>
+{% endif %}{% endfor %}
 {% for post in site.posts %}
 <url><loc>{{ site.url }}{{ post.url | xml_escape }}</loc></url>
 {% endfor %}

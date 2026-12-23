@@ -37,7 +37,7 @@ def resolved_alias(url,aliases,eligible):
         trail.add(url);url=aliases[url]
     return url if url in eligible else None
 
-def build_event_index(old,rows,quality,aliases,related,review,observed_urls,now):
+def build_event_index(old,rows,quality,aliases,related,review,observed_urls,now,record_memberships=False):
     """Return new event-index fields and per-row enrichments without touching data dates.
     The caller supplies URLs that were genuinely observed in this collection run.
     Never turn a historical row or human-only reviewed source into today's discovery.
@@ -128,9 +128,26 @@ def build_event_index(old,rows,quality,aliases,related,review,observed_urls,now)
         provenance=old.get('alias_provenance',{}).get(u,{})
         if not reported:reported=provenance.get('date')
         rid=report_id(u);url_index[u]=rid
+        # A newly reviewed member of an already-existing explicit event is a
+        # separate observation from the first discovery of its report URL.
+        prior_event=old_events.get(eid,{})
+        membership_first=None;membership_previous=None;membership_verified=None
+        if oldrep.get('event_id')==eid and oldrep.get('membership_first_seen_basis')=='observed':
+            membership_first=valid_time(oldrep.get('membership_first_seen_at'))
+            membership_previous=valid_time(oldrep.get('event_preexisting_at'))
+            membership_verified=oldrep.get('membership_verified') is True
+        elif (record_memberships and nowiso and u not in old_urls and eid in review_groups
+                and prior_event.get('review_status')=='explicit' and u not in alias_targets and u not in contextmap
+                and review_info.get('role') in ('official_origin','publisher') and review_info.get('evidence')):
+            membership_first=nowiso;membership_verified=True
+            membership_previous=valid_time(prior_event.get('event_known_at'))
+            if not membership_previous and prior_event.get('first_seen_basis')=='observed':
+                membership_previous=valid_time(prior_event.get('first_seen_at'))
         rp=dict(report_id=rid,event_id=eid,url=u,title=title,source=source,role=role,
                 published_date=publication,reported_date=reported,date_status=status,document_date=q.get('document_date') or review_info.get('document_date'),
                 first_seen_at=first,first_seen_date=day_of(first),first_seen_basis='observed' if first else 'unknown',
+                membership_first_seen_at=membership_first,membership_first_seen_basis='observed' if membership_first else 'unknown',
+                membership_verified=membership_verified,event_preexisting_at=membership_previous,
                 scope=review_info.get('scope'),evidence=review_info.get('evidence') or q.get('evidence'),
                 source_group=review_info.get('source_group'),independent_source=review_info.get('independent_source'),
                 is_alias=u in alias_targets,context_only=u in contextmap)
@@ -159,6 +176,7 @@ def build_event_index(old,rows,quality,aliases,related,review,observed_urls,now)
                primary_report_id=primary['report_id'],report_ids=[r['report_id'] for r in sorted(members,key=lambda r:(r['report_id']!=primary['report_id'],role_rank.get(r['role'],99),r['report_id']))],
                first_seen_at=first,first_seen_date=day_of(first),first_seen_basis='observed' if first else 'unknown',
                earliest_observed_at=observed[0] if observed else None,
+               event_known_at=valid_time(previous.get('event_known_at')) or (nowiso if record_memberships else None),
                context_only=only_context,review_status='explicit' if reviewed else 'alias_only' if any(r['is_alias'] for r in members) else 'unreviewed',
                evidence=reviewed.get('review_note') or reviewed.get('evidence'),source_count=len(members),link_count=len(members),
                publisher_link_count=sum(r['role']!='aggregator' and not r['is_alias'] for r in members),
