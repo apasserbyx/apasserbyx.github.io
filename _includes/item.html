@@ -1,16 +1,4 @@
 <article class="story" data-topic="{{ post.topic | escape }}" data-url="{{ post.url }}">
-  <a class="story-main" href="{{ post.url }}">
-    <div class="thumb{% if post.tool == 'image' %} thumb-alpha{% endif %}" {% if post.cover %}style="background-image:url('{{ post.cover | escape }}');background-size:cover;background-position:center"{% endif %}></div>
-    <div class="story-body">
-      <div class="meta">
-        <span class="topic">{{ post.topic | escape }}</span>
-        <time datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: "%Y.%m.%d" }}</time>
-        {% if post.minutes %}<span class="read-time"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>{{ post.minutes }} 分钟</span>{% endif %}
-        {% if post.sample %}<span>示例</span>{% endif %}
-      </div>
-      <h3>{{ post.title | escape }}</h3>
-      <p>{{ post.description | default: post.excerpt | strip_html | truncate: 100 | escape }}</p>
-    </div>
-  </a>
-  <button class="icon-btn bookmark" data-save="{{ post.url }}" aria-pressed="false" aria-label="收藏文章" title="收藏文章"><svg class="icon" aria-hidden="true"><use href="#i-bookmark"/></svg></button>
+<a class="line" href="{{ post.url }}"><time>{{ post.date | date: '%Y.%m.%d' }}</time><h3>{{ post.title | escape }}</h3><span>{% if post.sample %}示例{% else %}{{ post.topic | escape }}{% endif %}</span></a>
+<button class="bookmark" data-save="{{ post.url }}" aria-label="收藏文章"><svg class="icon" aria-hidden="true"><use href="#i-bookmark"/></svg></button>
 </article>
