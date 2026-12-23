@@ -28,7 +28,7 @@ const more=new Map()
 for(let row of f.rows){
 if(!/^https:\/\//.test(row[7])||data.some(d=>d[7]===row[7]||d[3]===row[3]))continue
 const topic=topics.find(t=>row[3].includes(t))
-const match=topic&&data.find(d=>d[3].includes(topic)&&d[2].slice(0,7)===row[2].slice(0,7))
+const match=topic&&data.find(d=>d[3].replace(/\s/g,'').includes(topic)&&d[2].slice(0,7)===row[2].slice(0,7))
 if(match){
 if(!more.has(match[7]))more.set(match[7],[])
 more.get(match[7]).push(row);continue
