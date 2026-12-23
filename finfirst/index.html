@@ -33,5 +33,10 @@ if(match){
 if(!more.has(match[7]))more.set(match[7],[])
 more.get(match[7]).push(row);continue
 }
-data.push(row.map(x=>x.replace(/^[=+@-]/,"’download.onclick=()=>{let a=document.createElement('a');a.download='首创观察.csv';a.href=URL.createObjectURL(new Blob(['\ufeff领域,口径,日期,标题,摘要,借鉴思路,来源,链接\r\n'+rows.map(r=>r.map(x=>'"'+x.replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+data.push(row.map(x=>x.replace(/^[=+@-]/,"’$&").replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')))
+}
+window.related=more;data.sort((a,b)=>b[2].localeCompare(a[2]));render()
+document.getElementById('sync').textContent='上次检索 '+f.checked+' 北京时间 · '+f.feeds+' 组检索成功 · 自动报道待核实'
+}).catch(()=>document.getElementById('sync').textContent='仅显示精选案例 · 暂未取得在线更新')
+download.onclick=()=>{let a=document.createElement('a');a.download='首创观察.csv';a.href=URL.createObjectURL(new Blob(['\ufeff领域,口径,日期,标题,摘要,借鉴思路,来源,链接\r\n'+rows.map(r=>r.map(x=>'"'+x.replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 </script></html>
