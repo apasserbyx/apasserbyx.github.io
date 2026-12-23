@@ -1,31 +1,40 @@
 <!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>首创观察 · 金融财政案例库</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f4f7f7;color:#142f38;font:16px/1.75 system-ui,"Microsoft YaHei",sans-serif}main,nav{width:min(1000px,92%);margin:auto}header{background:white}nav,section,footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}nav{height:72px;font-size:21px;font-weight:bold}b{color:#087466}button,input,a{font:inherit}button,a{cursor:pointer;border:none;background:none;color:#076b60;text-decoration:none;font-size:14px;padding:8px 12px;border-radius:7px}button:hover,a:hover,.on{background:#d9efe9}aside{margin:26px 0;background:linear-gradient(110deg,#092e38,#086055);color:white;position:relative;overflow:hidden;padding:32px 4%;border-radius:16px}svg{position:absolute;right:0;bottom:0;height:100%;pointer-events:none}h1{font-size:clamp(24px,5vw,36px);margin:0 0 16px;position:relative}input{width:min(100%,540px);padding:13px 16px;border:0;border-radius:9px;position:relative}article{background:white;border:1px solid #dde7e6;border-radius:12px;margin:14px 0;padding:22px 3%}small,footer{color:#587079;font-size:14px}em{font:normal 14px system-ui;background:#dff3ec;color:#096559;padding:5px 9px;border-radius:5px}h2{font-size:21px;margin:14px 0 5px}p{margin:5px 0 16px;color:#425b62}footer{border-top:1px solid #edf1f1;padding-top:10px}summary{cursor:pointer;color:#08695f;font-size:15px}details{margin-bottom:12px}main{padding-bottom:40px}#tabs{display:flex;flex-wrap:wrap}#download{background:#08695f;color:white}@media(max-width:600px){svg{opacity:.36}article{padding:16px}button,a{padding:7px}h2{font-size:19px}}
+*{box-sizing:border-box}body{margin:0;background:#f4f7f7;color:#142f38;font:16px/1.75 system-ui,"Microsoft YaHei",sans-serif}main,nav{width:min(1000px,92%);margin:auto}header{background:white}nav,section,footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}nav{min-height:72px;font-size:21px;font-weight:bold}b{color:#087466}button,input,a{font:inherit}button,a{cursor:pointer;border:none;background:none;color:#076b60;text-decoration:none;font-size:14px;padding:8px 12px;border-radius:7px}button:hover,a:hover,.on{background:#d9efe9}aside{margin:26px 0;background:linear-gradient(110deg,#092e38,#086055);color:white;position:relative;overflow:hidden;padding:32px 4%;border-radius:16px}svg{position:absolute;right:0;bottom:0;height:100%;pointer-events:none}h1{font-size:clamp(24px,5vw,36px);margin:0 0 16px;position:relative}input{width:min(100%,540px);padding:13px 16px;border:0;border-radius:9px;position:relative}article{background:white;border:1px solid #dde7e6;border-radius:12px;margin:14px 0;padding:22px 3%}small,footer{color:#587079;font-size:14px}em{font:normal 14px system-ui;background:#dff3ec;color:#096559;padding:5px 9px;border-radius:5px}h2{font-size:21px;margin:14px 0 5px}p{margin:5px 0 16px;color:#425b62}footer{border-top:1px solid #edf1f1;padding-top:10px}summary{cursor:pointer;color:#08695f;font-size:15px}details{margin-bottom:12px}main{padding-bottom:40px}#filters{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}select{color:#075c53;background:white;border:1px solid #bed4d1;border-radius:8px;padding:9px;font:inherit}#tabs{display:flex;flex-wrap:wrap}#download{background:#08695f;color:white}@media(max-width:600px){svg{opacity:.36}article{padding:16px}button,a{padding:7px}h2{font-size:19px}}
 </style>
-<header><nav><span><b>◩</b> 首创观察</span><button id="download">导出清单 CSV</button></nav></header>
-<main><aside><svg viewBox="0 0 460 200" id="waves"></svg><h1>金融财政首创案例库</h1><input type=search id=q placeholder="搜索机构、地区或创新关键词" aria-label="检索案例"></aside>
-<section><div id=tabs></div><small id=count></small></section><small id="sync">精选案例 · 正在检查新增报道</small><div id=list></div><small>日期为资料发布日期或所属年份。“全国首创”等表述沿用来源口径，未独立认定。收藏仅保存在当前浏览器。</small>
+<header><nav><span><b>◩</b> 首创观察</span><a href="/">返回主站</a><button id="download">导出清单 CSV</button></nav></header>
+<main><aside><svg viewBox="0 0 460 200" id="waves"></svg><h1>经济金融首创与试点</h1><input type=search id=q placeholder="搜索机构、地区或创新关键词" aria-label="检索案例"></aside>
+<div id="filters"><select id="spanDays" aria-label="时间范围"><option value="0">全部日期</option><option value="1">日报 · 今日</option><option value="7">周报 · 近7天</option></select><select id="kind" aria-label="案例类型"><option value="">全部类型</option><option value="首">首创与率先</option><option value="试">试点探索</option></select></div><section><div id=tabs></div><small id=count></small></section><small id="sync">精选案例 · 正在检查新增报道</small><div id=list></div><small>日期为资料发布日期或所属年份。“全国首创”等表述沿用来源口径，未独立认定。收藏仅保存在当前浏览器。</small>
 <section><a href="https://www.bing.com/search?q=金融+%22全国首单%22&filters=ex1%3a%22ez1%22" target=_blank rel=noopener>搜索近一天金融报道</a><a href="https://www.bing.com/search?q=财政+%22全国首创%22&filters=ex1%3a%22ez1%22" target=_blank rel=noopener>搜索近一天财政报道</a></section></main>
 <script>
 waves.innerHTML=Array.from({length:38},(_,i)=>'<path fill="none" stroke="#83e2bb" opacity=".43" d="M0 210 Q150 '+(20+i*5)+' 240 '+(110+i*2)+' T490 '+(-100+i*7)+'"/>').join('')
 const data=[
+['经济','试点','2026-12-17','商务部公布36个绿色消费试点单位','试点单位将从绿色产品供给、服务消费、回收利用等方面探索新做法。名单附在商务部通知中。','可对照名单查找同类地区或企业，跟踪试点后续成果。','商务部办公厅','https://www.mofcom.gov.cn/zwgk/gztz/art/2026/art_266436c73dc441378f6600fcb2c264ee.html'],
 ['金融','全国首单','2026-12-18','兴业银行将 Token 碳足迹纳入智算中心贷款评价','粤港澳大湾区一家企业申请智算中心项目贷款时，银行将单位 Token 的碳排放量作为融资评价指标，衡量每单位算力产出的排放。','可在授信前约定核算边界，放款后用同一口径跟踪用电和负载变化。','21 财经 · 东方财富转载','https://finance.eastmoney.com/a/202612183958955496.html'],
 ['金融','全国首单','2026-09-07','上海国投发行超长期限人工智能产业链科创债','这笔债券期限为 10 年，规模 30 亿元，票面利率 2.02%。募集资金重点投向人工智能产业链核心领域。','将资金期限与研发周期对照，评估企业在产品商业化前的偿债压力。','上海市国资委','https://www.gzw.sh.gov.cn/shgzw_zxzx_gqdt/20260907/e9e910bc6db7410c97da3eba715878e1.html'],
 ['财政','全国首个','2021-06-03','云南大理用震级触发巨灾指数保险','省、州、县三级财政分担政策性民房地震保险保费。当地将地震震级作为巨灾指数产品的触发条件，为居民提供财政救济之外的保障。','先测算不同震级下的赔付缺口，再确定财政负担比例及再保险安排。','财政部 · 云南财政','https://www.mof.gov.cn/zhengwuxinxi/xinwenlianbo/yunnancaizhengxinxilianbo/202106/t20210603_3714133.htm'],
 ['财政','全国首创','2021','厦门用政府保障事项清单划定预算支出范围','财政部门与主管部门共同梳理公共服务项目，明确政府承担哪些支出责任，并按年度调整清单，为零基预算编制提供依据。','预算评审时逐项核对保障对象、支出责任和退出条件，减少对上年预算基数的依赖。','财政部 · 厦门预算报告 PDF','https://www.mof.gov.cn/zhuantihuigu/2020bghb_15240/202103/P020210301594481371909.pdf#page=29']]
 let tab=0,rows=[],fav=new Set(JSON.parse(localStorage.getItem('stars')||'[]'))
+spanDays.onchange=kind.onchange=()=>render()
 function render(){
-tabs.innerHTML=['全部','金融','财政','我的收藏'].map((x,i)=>'<button class="'+(i===tab?'on':'')+'" onclick="tab='+i+';render()">'+x+'</button>').join('')
-rows=data.filter(r=>(!tab||r[0]===['','金融','财政'][tab]||tab===3&&fav.has(r[7]))&&r.join(' ').toLowerCase().includes(q.value.trim().toLowerCase()))
+const end=Date.now()+28800000,day=n=>new Date(end-n*86400000).toISOString().slice(0,10)
+const within=r=>(!+spanDays.value||(r[2]>=day(+spanDays.value-1)&&r[2]<=day(0)))&&(!kind.value||(kind.value==='试'?/试点|先行先试/.test(r[1]+r[3]):/首|率先/.test(r[1])))
+tabs.innerHTML=['全部','金融','财政','经济','我的收藏'].map((x,i)=>'<button class="'+(i===tab?'on':'')+'" onclick="tab='+i+';render()">'+x+'</button>').join('')
+rows=data.filter(r=>within(r)&&(!tab||r[0]===['','金融','财政','经济'][tab]||tab===4&&fav.has(r[7]))&&r.join(' ').toLowerCase().includes(q.value.trim().toLowerCase()))
 count.textContent='共 '+rows.length+' 条案例'
-list.innerHTML=rows.map(([c,l,d,t,p,h,s,u],i)=>`<article><section><div><em>${l}</em>　<small>${c} · ${d}</small></div><button onclick="star(${i})">${fav.has(u)?'★ 已收藏':'☆ 收藏'}</button></section><h2>${t}</h2><p>${p}</p><details><summary>借鉴思路</summary><p>${h}</p></details>${(window.related?.get(u)||[]).map(r=>'<a target="_blank" rel="noopener" href="'+encodeURI(r[7]).replaceAll('&','&amp;')+'">相关报道 · '+r[6].replace(/[<>&]/g,'')+'</a>').join('')}<footer>${s}<a href="${u}" target="_blank" rel="noopener">查看原文</a></footer></article>`).join('')||'<article>暂无匹配案例。<button onclick="q.value=String();tab=0;render()">查看全部</button></article>'
+list.innerHTML=rows.map(([c,l,d,t,p,h,s,u],i)=>`<article><section><div><em>${l}</em>　<small>${c} · ${d}</small></div><button onclick="star(${i})">${fav.has(u)?'★ 已收藏':'☆ 收藏'}</button></section><h2>${t}</h2><p>${p}</p><details><summary>借鉴思路</summary><p>${h}</p></details>${(window.related?.get(u)||[]).map(r=>'<a target="_blank" rel="noopener" href="'+encodeURI(r[7]).replaceAll('&','&amp;')+'">相关报道 · '+r[6].replace(/[<>&]/g,'')+'</a>').join('')}<footer>${s}<a href="${u}" target="_blank" rel="noopener">${/news.google.com|bing.com\/news/.test(u)?'经聚合页查看报道':'查看原文'}</a></footer></article>`).join('')||'<article>暂无匹配案例。<button onclick="q.value=String();tab=0;spanDays.value=0;kind.selectedIndex=0;render()">查看全部</button></article>'
 download.disabled=!rows.length}
 function star(i){let u=rows[i][7];fav.has(u)?fav.delete(u):fav.add(u);localStorage.stars=JSON.stringify([...fav]);render()}
 q.oninput=render;render()
-fetch('https://raw.githubusercontent.com/apasserbyx/apasserbyx.github.io/main/finfirst/feed.json',{cache:'no-store'}).then(r=>r.json()).then(f=>{
+fetch('https://raw.githubusercontent.com/apasserbyx/apasserbyx.github.io/main/finfirst/feed.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>fetch('./feed.json').then(r=>r.json())).then(f=>{
 const topics=['Token碳足迹贷款','湾区特殊资产投资基金','创新机制科创债','超长期限人工智能产业链科创债']
 const more=new Map()
 for(let row of f.rows){
+if(row[4].startsWith('自动收录')||row[4].startsWith('标题导读')){
+if(row[3].includes('湾区特殊资产投资基金')) row[4]='据报道，该基金已启动，预计首期规模超过20亿元人民币。具体投向和出资安排以报道为准。'
+else if(row[3].includes('科兴制药')) row[4]='报道聚焦科兴制药如何参与创新机制科创债落地，以及该融资模式的复制条件。'
+else row[4]='暂无独立摘要，请打开报道查看详情。'
+}
 if(!/^https:\/\//.test(row[7])||data.some(d=>d[7]===row[7]||d[3]===row[3]))continue
 const topic=topics.find(t=>row[3].includes(t))
 const match=topic&&data.find(d=>d[3].replace(/\s/g,'').includes(topic)&&d[2].slice(0,7)===row[2].slice(0,7))
@@ -36,7 +45,7 @@ more.get(match[7]).push(row);continue
 data.push(row.map(x=>x.replace(/^[=+@-]/,"’$&").replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')))
 }
 window.related=more;data.sort((a,b)=>b[2].localeCompare(a[2]));render()
-document.getElementById('sync').textContent='上次检索 '+f.checked+' 北京时间 · '+f.feeds+' 组检索成功 · 自动报道待核实'
+document.getElementById('sync').textContent='上次检索 '+f.checked+' 北京时间 · '+f.feeds+' 组检索成功'+(f.scanned?' · 扫描 '+f.scanned+' 条结果':'')+' · 自动报道待核实'
 }).catch(()=>document.getElementById('sync').textContent='仅显示精选案例 · 暂未取得在线更新')
 download.onclick=()=>{let a=document.createElement('a');a.download='首创观察.csv';a.href=URL.createObjectURL(new Blob(['\ufeff领域,口径,日期,标题,摘要,借鉴思路,来源,链接\r\n'+rows.map(r=>r.map(x=>'"'+x.replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 </script></html>
