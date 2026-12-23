@@ -4,39 +4,42 @@
 </style>
 <header><nav><span><b>◩</b> 首创观察</span><a href="/">返回主站</a><button id="download">导出清单 CSV</button></nav></header>
 <main><aside><svg viewBox="0 0 460 200" id="waves"></svg><h1>经济金融首创与试点</h1><input type=search id=q placeholder="搜索机构、地区或创新关键词" aria-label="检索案例"></aside>
-<div id="filters"><select id="spanDays" aria-label="时间范围"><option value="0">全部日期</option><option value="1">日报 · 今日</option><option value="7">周报 · 近7天</option></select><select id="kind" aria-label="案例类型"><option value="">全部类型</option><option value="首">首创与率先</option><option value="试">试点探索</option></select></div><section><div id=tabs></div><small id=count></small></section><small id="sync">精选案例 · 正在检查新增报道</small><div id=list></div><small>日期为资料发布日期或所属年份。“全国首创”等表述沿用来源口径，未独立认定。收藏仅保存在当前浏览器。</small>
+<div id="filters"><select id="spanDays" aria-label="时间范围"><option value="0">全部日期</option><option value="1">日报 · 今日</option><option value="7">周报 · 近7天</option></select><select id="kind" aria-label="案例类型"><option value="">全部类型</option><option value="首">首创与率先</option><option value="试">试点探索</option></select><label style="align-self:center"><input style="width:auto" type="checkbox" id="direct"> 有简介和直链</label></div><section><div id=tabs></div><small id=count></small></section><small id="sync">精选案例 · 正在检查新增报道</small><div id=list></div><small>日期为资料发布日期或所属年份。“全国首创”等表述沿用来源口径，未独立认定。收藏仅保存在当前浏览器。</small>
 <section><a href="https://www.bing.com/search?q=金融+%22全国首单%22&filters=ex1%3a%22ez1%22" target=_blank rel=noopener>搜索近一天金融报道</a><a href="https://www.bing.com/search?q=财政+%22全国首创%22&filters=ex1%3a%22ez1%22" target=_blank rel=noopener>搜索近一天财政报道</a></section></main>
 <script>
 waves.innerHTML=Array.from({length:38},(_,i)=>'<path fill="none" stroke="#83e2bb" opacity=".43" d="M0 210 Q150 '+(20+i*5)+' 240 '+(110+i*2)+' T490 '+(-100+i*7)+'"/>').join('')
 const data=[
+['金融','试点','2026-12-22','余干汽摩配产业金融链长制试点如何解决新企业融资难','上饶银行余干支行借助母公司信用，为一家新设轮毂企业提供200万元贷款，缓解设备投入与销售回款之间的周转压力。','可调查同一产业链中哪些新设企业具备母公司增信条件。','江西日报','https://tt.jxnews.com.cn/news/2912564'],
+['金融','试点','2026-12-22','上海中行办理国际分拨保税转卖外汇资金结算试点首单','一家半导体产业链贸易公司通过试点办理跨境结算。银行审核交易真实性和合理性后，即可为这类业务办理外汇收支。','区分试点内首单和全国首单，核查当地外汇管理部门的适用要求。','新浪财经','https://finance.sina.com.cn/jjxw/2026-12-22/doc-inkeyxxu2594405.shtml'],
+['经济','试点','2026-12-22','佛山三水乐平入选绿色消费试点','佛山高新区三水园入选绿色消费试点。当地将绿色制造、循环利用和消费场景结合，探索生产端与消费端如何协同。','可跟踪两年建设期内绿色产品供应和回收渠道的变化。','佛山新闻传媒中心','https://online.foshanplus.com/FS_PLUS/1090052.html?alias=toutiao&cids=20&nav=district-sanshui-toutiao'],
 ['经济','试点','2026-12-17','商务部公布36个绿色消费试点单位','试点单位将从绿色产品供给、服务消费、回收利用等方面探索新做法。名单附在商务部通知中。','可对照名单查找同类地区或企业，跟踪试点后续成果。','商务部办公厅','https://www.mofcom.gov.cn/zwgk/gztz/art/2026/art_266436c73dc441378f6600fcb2c264ee.html'],
 ['金融','全国首单','2026-12-18','兴业银行将 Token 碳足迹纳入智算中心贷款评价','粤港澳大湾区一家企业申请智算中心项目贷款时，银行将单位 Token 的碳排放量作为融资评价指标，衡量每单位算力产出的排放。','可在授信前约定核算边界，放款后用同一口径跟踪用电和负载变化。','21 财经 · 东方财富转载','https://finance.eastmoney.com/a/202612183958955496.html'],
 ['金融','全国首单','2026-09-07','上海国投发行超长期限人工智能产业链科创债','这笔债券期限为 10 年，规模 30 亿元，票面利率 2.02%。募集资金重点投向人工智能产业链核心领域。','将资金期限与研发周期对照，评估企业在产品商业化前的偿债压力。','上海市国资委','https://www.gzw.sh.gov.cn/shgzw_zxzx_gqdt/20260907/e9e910bc6db7410c97da3eba715878e1.html'],
 ['财政','全国首个','2021-06-03','云南大理用震级触发巨灾指数保险','省、州、县三级财政分担政策性民房地震保险保费。当地将地震震级作为巨灾指数产品的触发条件，为居民提供财政救济之外的保障。','先测算不同震级下的赔付缺口，再确定财政负担比例及再保险安排。','财政部 · 云南财政','https://www.mof.gov.cn/zhengwuxinxi/xinwenlianbo/yunnancaizhengxinxilianbo/202106/t20210603_3714133.htm'],
 ['财政','全国首创','2021','厦门用政府保障事项清单划定预算支出范围','财政部门与主管部门共同梳理公共服务项目，明确政府承担哪些支出责任，并按年度调整清单，为零基预算编制提供依据。','预算评审时逐项核对保障对象、支出责任和退出条件，减少对上年预算基数的依赖。','财政部 · 厦门预算报告 PDF','https://www.mof.gov.cn/zhuantihuigu/2020bghb_15240/202103/P020210301594481371909.pdf#page=29']]
 let tab=0,rows=[],fav=new Set(JSON.parse(localStorage.getItem('stars')||'[]'))
-spanDays.onchange=kind.onchange=()=>render()
+direct.onchange=spanDays.onchange=kind.onchange=()=>render()
 function render(){
 const end=Date.now()+28800000,day=n=>new Date(end-n*86400000).toISOString().slice(0,10)
-const within=r=>(!+spanDays.value||(r[2]>=day(+spanDays.value-1)&&r[2]<=day(0)))&&(!kind.value||(kind.value==='试'?/试点|先行先试/.test(r[1]+r[3]):/首|率先/.test(r[1])))
+const within=r=>(!direct.checked||(!/news.google.com|bing.com\/news/.test(r[7])&&!r[4].startsWith("暂无")))&&(!+spanDays.value||(r[2]>=day(+spanDays.value-1)&&r[2]<=day(0)))&&(!kind.value||(kind.value==='试'?/试点|先行先试/.test(r[1]+r[3]):/首|率先/.test(r[1])))
 tabs.innerHTML=['全部','金融','财政','经济','我的收藏'].map((x,i)=>'<button class="'+(i===tab?'on':'')+'" onclick="tab='+i+';render()">'+x+'</button>').join('')
 rows=data.filter(r=>within(r)&&(!tab||r[0]===['','金融','财政','经济'][tab]||tab===4&&fav.has(r[7]))&&r.join(' ').toLowerCase().includes(q.value.trim().toLowerCase()))
 count.textContent='共 '+rows.length+' 条案例'
-list.innerHTML=rows.map(([c,l,d,t,p,h,s,u],i)=>`<article><section><div><em>${l}</em>　<small>${c} · ${d}</small></div><button onclick="star(${i})">${fav.has(u)?'★ 已收藏':'☆ 收藏'}</button></section><h2>${t}</h2><p>${p}</p><details><summary>借鉴思路</summary><p>${h}</p></details>${(window.related?.get(u)||[]).map(r=>'<a target="_blank" rel="noopener" href="'+encodeURI(r[7]).replaceAll('&','&amp;')+'">相关报道 · '+r[6].replace(/[<>&]/g,'')+'</a>').join('')}<footer>${s}<a href="${u}" target="_blank" rel="noopener">${/news.google.com|bing.com\/news/.test(u)?'经聚合页查看报道':'查看原文'}</a></footer></article>`).join('')||'<article>暂无匹配案例。<button onclick="q.value=String();tab=0;spanDays.value=0;kind.selectedIndex=0;render()">查看全部</button></article>'
+list.innerHTML=rows.map(([c,l,d,t,p,h,s,u],i)=>`<article><section><div><em>${l}</em>　<small>${c} · ${d}</small></div><button onclick="star(${i})">${fav.has(u)?'★ 已收藏':'☆ 收藏'}</button></section><h2>${t}</h2><p>${p}</p><details><summary>借鉴思路</summary><p>${h}</p></details>${(window.related?.get(u)||[]).map(r=>'<a target="_blank" rel="noopener" href="'+encodeURI(r[7]).replaceAll('&','&amp;')+'">相关报道 · '+r[6].replace(/[<>&]/g,'')+'</a>').join('')}<footer>${s}<a href="${u}" target="_blank" rel="noopener">${/news.google.com|bing.com\/news/.test(u)?'经聚合页查看报道':'查看原文'}</a></footer></article>`).join('')||'<article>暂无匹配案例。<button onclick="q.value=String();tab=0;direct.checked=false;spanDays.value=0;kind.selectedIndex=0;render()">查看全部</button></article>'
 download.disabled=!rows.length}
 function star(i){let u=rows[i][7];fav.has(u)?fav.delete(u):fav.add(u);localStorage.stars=JSON.stringify([...fav]);render()}
 q.oninput=render;render()
 fetch('https://raw.githubusercontent.com/apasserbyx/apasserbyx.github.io/main/finfirst/feed.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>fetch('./feed.json').then(r=>r.json())).then(f=>{
-const topics=['Token碳足迹贷款','湾区特殊资产投资基金','创新机制科创债','超长期限人工智能产业链科创债']
+const topics=['汽摩配产业金融链长制','国际分拨保税转卖','三水乐平','Token碳足迹贷款','湾区特殊资产投资基金','创新机制科创债','超长期限人工智能产业链科创债']
 const more=new Map()
 for(let row of f.rows){
 if(row[4].startsWith('自动收录')||row[4].startsWith('标题导读')){
 if(row[3].includes('湾区特殊资产投资基金')) row[4]='据报道，该基金已启动，预计首期规模超过20亿元人民币。具体投向和出资安排以报道为准。'
 else if(row[3].includes('科兴制药')) row[4]='报道聚焦科兴制药如何参与创新机制科创债落地，以及该融资模式的复制条件。'
-else row[4]='暂无独立摘要，请打开报道查看详情。'
+else row[4]='暂无独立摘要 · '+row[6]+'仅提供标题，请通过报道链接核对详情。'
 }
 if(!/^https:\/\//.test(row[7])||data.some(d=>d[7]===row[7]||d[3]===row[3]))continue
-const topic=topics.find(t=>row[3].includes(t))
+const topic=/三水园.*绿色消费/.test(row[3])?'三水乐平':topics.find(t=>row[3].includes(t))
 const match=topic&&data.find(d=>d[3].replace(/\s/g,'').includes(topic)&&d[2].slice(0,7)===row[2].slice(0,7))
 if(match){
 if(!more.has(match[7]))more.set(match[7],[])
@@ -44,7 +47,7 @@ more.get(match[7]).push(row);continue
 }
 data.push(row.map(x=>x.replace(/^[=+@-]/,"’$&").replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')))
 }
-window.related=more;data.sort((a,b)=>b[2].localeCompare(a[2]));render()
+window.related=more;data.sort((a,b)=>b[2].localeCompare(a[2])||Number(a[4].startsWith("暂无"))-Number(b[4].startsWith("暂无")));render()
 document.getElementById('sync').textContent='上次检索 '+f.checked+' 北京时间 · '+f.feeds+' 组检索成功'+(f.scanned?' · 扫描 '+f.scanned+' 条结果':'')+' · 自动报道待核实'
 }).catch(()=>document.getElementById('sync').textContent='仅显示精选案例 · 暂未取得在线更新')
 download.onclick=()=>{let a=document.createElement('a');a.download='首创观察.csv';a.href=URL.createObjectURL(new Blob(['\ufeff领域,口径,日期,标题,摘要,借鉴思路,来源,链接\r\n'+rows.map(r=>r.map(x=>'"'+x.replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
