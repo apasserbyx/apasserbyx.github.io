@@ -44,6 +44,24 @@ def mkfeed(day=None):
     return dict(schema_version=5,checked='2026-12-23 12:00',scan=dict(status='partial',attempted_at='2026-12-23T12:05:00+08:00'),
                 rows=rows,reports=reports,events=events,quality=q)
 
+def mkdetailfeed():
+    # Synthetic fixture URLs under actual configured publisher domains; no fetch.
+    f=mkfeed()
+    for name,new in [('policy','https://www.mof.gov.cn/test-policy.html'),('late-old','https://www.pbc.gov.cn/test-late.html')]:
+        old='https://example.invalid/'+name
+        for r in f['rows']:
+            if r[7]==old:r[7]=new
+        for r in f['reports'].values():
+            if r['url']==old:r['url']=new
+        f['quality'][new]=f['quality'].pop(old)
+    return f
+
+def detail_record(url, status, first, checked='2026-12-23T12:10:00+08:00'):
+    return {'status':status,'source_url':url,'link_status':'direct_verified',
+            'verified_final_url':url,'first_detail_at':first,'last_success_at':checked,
+            'last_attempt_at':checked,'attempt_status':'ok','sections':[{'label':'机制','text':'合成样本',
+            'locator':'抽取正文第1段','kind':'mechanism','source_url':url}]}
+
 def ids(report,section):
     return {r['report_id'] for group in report['sections'][section] for r in group['reports']}
 
@@ -159,6 +177,98 @@ class Daily(unittest.TestCase):
             self.assertEqual(changed['changed'],0)
             self.assertEqual(before,(p/'2026-12-22'/'data.json').read_bytes())
             self.assertIn('new template',(p/'2026-12-22'/'index.html').read_text())
+    def test_automatic_details_first_day_utc_and_not_event_counts(self):
+        f=mkdetailfeed()
+        policy=next(r for r in f['rows'] if r[3]=='policy')
+        late=next(r for r in f['rows'] if r[3]=='late-old')
+        snapshots={'detail_scan_at':'2026-12-23T12:10:00+08:00','records':{
+            policy[7]:detail_record(policy[7],'ready','2026-12-22T16:40:00+00:00'),
+            late[7]:detail_record(late[7],'partial','2026-12-22T12:00:00+08:00')},
+            'document_groups':[{'id':'doc-one','urls':[policy[7],late[7]]}]}
+        report=build_report(f,'2026-12-23',NOW,details=snapshots)
+        auto=report['automatic_details']
+        self.assertTrue(auto['available']);self.assertEqual(auto['count'],1)
+        self.assertEqual(auto['newly_readable'][0]['url'],policy[7])
+        self.assertEqual(auto['newly_readable'][0]['first_detail_at'],'2026-12-23T00:40:00+08:00')
+        self.assertEqual(auto['newly_readable'][0]['document_group_id'],'doc-one')
+        self.assertFalse(auto['newly_readable'][0]['independent_evidence'])
+        self.assertEqual(report['counts'],build_report(f,'2026-12-23',NOW)['counts'])
+        prev=build_report(f,'2026-12-22',NOW,details=snapshots)['automatic_details']
+        self.assertTrue(prev['available']);self.assertEqual(prev['count'],1);self.assertIsNone(prev['detail_scan_at'])
+        unknown=build_report(f,'2026-12-21',NOW,details=snapshots)['automatic_details']
+        self.assertFalse(unknown['available']);self.assertEqual(unknown['count'],0)
+    def test_automatic_details_no_timestamp_missing_and_empty_snapshot(self):
+        f=mkdetailfeed();url=next(r[7] for r in f['rows'] if r[3]=='policy')
+        self.assertFalse(build_report(f,'2026-12-23',NOW)['automatic_details']['available'])
+        for bad in [None,'2026-12-23T01:00:00','bad','2026-12-23T14:00:00+08:00']:
+            details={'detail_scan_at':'2026-12-23T12:10:00+08:00','records':{url:detail_record(url,'ready',bad)}}
+            d=build_report(f,'2026-12-23',NOW,details=details)['automatic_details']
+            self.assertTrue(d['available']);self.assertEqual(d['count'],0)
+        failed={'scan':{'status':'failed','attempted_at':'2026-12-23T12:10:00+08:00'},'records':{}}
+        self.assertFalse(build_report(f,'2026-12-23',NOW,details=failed)['automatic_details']['available'])
+    def test_automatic_details_rebuild_no_daily_recount(self):
+        f=mkdetailfeed();url=next(r[7] for r in f['rows'] if r[3]=='policy')
+        d={'detail_scan_at':'2026-12-23T12:10:00+08:00','records':{url:detail_record(url,'ready','2026-12-23T09:00:00+08:00')}}
+        with TemporaryDirectory() as p:
+            p=Path(p);generate(f,p,NOW,2,render_report=render,render_index=renderix,details=d)
+            self.assertEqual(load_json(p/'2026-12-23'/'data.json')['automatic_details']['count'],1)
+            generate(f,p,NOW.replace(hour=14),2,render_report=render,render_index=renderix,details=d)
+            self.assertEqual(load_json(p/'2026-12-23'/'data.json')['automatic_details']['count'],1)
+            self.assertFalse(load_json(p/'2026-12-22'/'data.json')['automatic_details']['available'])
+    def test_automatic_details_scan_start_vs_completion_and_history(self):
+        f=mkdetailfeed();url=next(r[7] for r in f['rows'] if r[3]=='policy')
+        first={'stats':{'attempted_at':'2026-12-22T10:00:00+08:00'},'generated_at':'2026-12-22T10:03:00+08:00','records':{}}
+        second={'stats':{'attempted_at':'2026-12-23T10:00:00+08:00'},'generated_at':'2026-12-23T10:03:00+08:00',
+                'records':{url:detail_record(url,'ready','2026-12-23T10:02:00+08:00','2026-12-23T10:02:30+08:00')}}
+        with TemporaryDirectory() as p:
+            p=Path(p);generate(f,p,OLD,1,render_report=render,render_index=renderix,details=first)
+            old=load_json(p/'2026-12-22'/'data.json')['automatic_details'];self.assertTrue(old['available'])
+            generate(f,p,NOW,2,render_report=render,render_index=renderix,details=second)
+            self.assertEqual(load_json(p/'2026-12-22'/'data.json')['automatic_details'],old)
+            self.assertEqual(load_json(p/'2026-12-23'/'data.json')['automatic_details']['count'],1)
+
+    def test_independent_automatic_original_retrieval_not_stale_feed(self):
+        f=mkdetailfeed();url=next(r[7] for r in f['rows'] if r[3]=='policy')
+        f['quality'][url]['link_status']='publisher_unverified'
+        d=detail_record(url,'ready','2026-12-23T10:00:00+08:00')
+        def packet(record,url=url):
+            return {'generated_at':'2026-12-23T12:10:00+08:00','records':{url:record}}
+        def count(record):
+            return build_report(f,'2026-12-23',NOW,details=packet(record))['automatic_details']['count']
+        self.assertEqual(count(d),1)
+        self.assertEqual(f['quality'][url]['link_status'],'publisher_unverified')
+        for update in [{'verified_final_url':'https://www.pbc.gov.cn/cross.html'},
+                       {'verified_final_url':'https://mof.gov.cn.evil.example/cross.html'},
+                       {'link_status':'publisher_unverified'},{'sections':[]},
+                       {'last_success_at':None},{'last_attempt_at':None},
+                       {'sections':[{'label':'假','text':'伪造','locator':'无','kind':'x','source_url':'https://other.example/x'}]}]:
+            self.assertEqual(count(dict(d,**update)),0,update)
+        f['quality'][url]['link_status']='aggregator'
+        self.assertEqual(count(d),0)
+        outsider='https://www.mof.gov.cn/absent.html'
+        outsider_d=detail_record(outsider,'ready','2026-12-23T10:00:00+08:00')
+        self.assertEqual(build_report(f,'2026-12-23',NOW,details=packet(outsider_d,outsider))['automatic_details']['count'],0)
+        foreign='https://example.invalid/unknown'
+        f['quality'][foreign]['link_status']='direct_verified'
+        foreign_d=detail_record(foreign,'ready','2026-12-23T10:00:00+08:00')
+        self.assertEqual(build_report(f,'2026-12-23',NOW,details=packet(foreign_d,foreign))['automatic_details']['count'],0)
+    def test_automatic_detail_actual_request_completion_order(self):
+        f=mkdetailfeed();url=next(r[7] for r in f['rows'] if r[3]=='policy')
+        stamp='2026-12-23T10:00:00.327+08:00'
+        d=detail_record(url,'ready',stamp,'2026-12-23T10:00:00.572+08:00')
+        # Actual request start predates its completion, including the first detail.
+        d['last_attempt_at']='2026-12-23T09:59:59.719+08:00'
+        def count(record):
+            packet={'generated_at':'2026-12-23T12:10:00+08:00','records':{url:record}}
+            return build_report(f,'2026-12-23',NOW,details=packet)['automatic_details']['count']
+        self.assertEqual(count(d),1)
+        # A later failed or insufficient request preserves prior readable detail.
+        for status in ('failed','insufficient'):
+            self.assertEqual(count(dict(d,attempt_status=status,last_attempt_at='2026-12-23T11:00:00+08:00')),1)
+            self.assertEqual(count(dict(d,attempt_status=status)),0)
+        self.assertEqual(count(dict(d,last_attempt_at='2026-12-23T11:00:00+08:00')),0)
+        self.assertEqual(count(dict(d,last_attempt_at='2026-12-23T13:00:00+08:00',last_success_at='2026-12-23T13:00:01+08:00')),0)
+        self.assertEqual(count(dict(d,attempt_status='unknown')),0)
     def test_bounds(self):
         f=mkfeed()
         with TemporaryDirectory() as p:

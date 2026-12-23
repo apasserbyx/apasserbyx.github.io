@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="首创观察，经济金融与财政改革的首创、试点案例索引。">
 <title>首创观察 · 经济金融创新案例库</title>
-<link rel="stylesheet" href="./style.css?v=events-2">
-<script defer src="./seed.js?v=events-2"></script>
-<script defer src="./app.js?v=events-2"></script>
+<link rel="stylesheet" href="./style.css?v=details-1">
+<script defer src="./seed.js?v=details-1"></script>
+<script defer src="./app.js?v=details-1"></script>
 </head>
 <body>
 <a class="skip" href="#library">跳到案例库</a>
@@ -16,7 +16,7 @@
    <a class="brand" href="/finfirst/"><span class="brand-mark" aria-hidden="true">Ｆ</span><span>首创观察<span class="brand-sub">FINFIRST / 创新情报</span></span></a>
    <a class="home" href="/">漫游实验室 <span aria-hidden="true">↗</span></a>
  </div>
- <nav class="nav wrap" aria-label="首创观察导航"><a href="#today">今日动态</a><a href="/finfirst/reports/">日报</a><a href="#library">案例库</a><a href="#topics">专题</a><a href="#overview">数据概览</a><button id="favorites-nav" title="查看全部日期收藏">我的收藏 <span id="favorite-count">0</span></button></nav>
+ <nav class="nav wrap" aria-label="首创观察导航"><a href="#today">今日动态</a><a href="/finfirst/reports/">日报</a><a href="#auto-detail">自动详解</a><a href="#library">案例库</a><a href="#topics">专题</a><a href="#overview">数据概览</a><button id="favorites-nav" title="查看全部日期收藏">我的收藏 <span id="favorite-count">0</span></button></nav>
 </header>
 <main class="wrap">
 <section class="hero" id="today" aria-labelledby="title">
@@ -52,12 +52,13 @@
    <div><h3>阅读质量 <span id="quality-scope">当前日期与筛选条件</span></h3><div class="quality-numbers"><strong id="ready-count">–</strong><span>可读</span><strong id="pending-count">–</strong><span>需核对</span><span id="quality-denominator"></span></div></div>
    <button class="primary" type="button" id="verified-toggle" aria-pressed="false">仅看已核＋有简介</button>
    <p class="note">可读指已核发布者链接且有可用简介；不代表独立认定首创。需核对包括聚合线索、缺简介或未核链接。</p>
-  </section><section class="event-panel" id="event-panel" aria-label="归并事件来源详情" hidden></section><p id="count" role="status"></p>
+  </section><section class="event-panel" id="event-panel" aria-label="归并事件来源详情" hidden></section><section class="event-panel" id="report-detail-panel" aria-label="单篇案例自动详解" hidden></section><p id="count" role="status"></p>
   <div id="list"></div>
   <div class="load"><button id="load-more" hidden>加载更多</button></div>
   <noscript><p>浏览案例需启用 JavaScript。可通过来源检索公开报道。</p></noscript>
  </section>
  <aside class="sidebar">
+  <section class="side-card" id="auto-detail"><div class="side-title"><span class="eyebrow dark">SOURCE DETAILS</span><h2>自动详解</h2></div><p class="note">按公开原文自动提取信息和段落位置，不是 AI 独立认定、人工校对或首创认证。下方为跨日期已有内容，不改变当前日期筛选。</p><p class="note" id="detail-index-status" role="status">正在读取详解索引…</p><div id="detail-picks"></div></section>
   <section class="side-card"><div class="side-title"><span class="eyebrow dark">EDITOR'S PICK</span><h2>近期可读精选</h2></div><p class="note">与当前日期范围一致，优先展示有已核链接和简介的案例。</p><div id="picks"></div></section>
   <section class="side-card" id="topics"><div class="side-title"><span class="eyebrow dark">TOPICS</span><h2>热门专题</h2></div><p class="note">点击关键词，在当前日期范围检索案例。</p><div id="topic-list"></div></section>
   <section class="side-card"><div class="side-title"><span class="eyebrow dark">SOURCES</span><h2>来源健康</h2></div><p id="source-status" class="note">等待索引状态</p><div id="health-overview" class="health-overview"></div><details><summary>查看渠道与逐源状态</summary><div id="source-list"></div></details><div class="divider"></div><p class="note">继续查找当天报道：</p><a class="external" href="https://www.bing.com/search?q=金融+%22全国首单%22&amp;filters=ex1%3a%22ez1%22" target="_blank" rel="noopener noreferrer">金融全国首单 ↗</a><a class="external" href="https://www.bing.com/search?q=财政+%22全国首创%22&amp;filters=ex1%3a%22ez1%22" target="_blank" rel="noopener noreferrer">财政全国首创 ↗</a></section>
