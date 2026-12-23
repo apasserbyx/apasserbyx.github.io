@@ -53,6 +53,50 @@ def legacy_quality(r):
     s=source_for(r[7]);q=link_status(r[7])
     return dict(link_status=q,summary_status='missing' if not meaningful(r[4],r[3]) else 'legacy',
                 checked_at=None,source_category=s['category'] if s else None,evidence='历史记录，未在此次运行重新核验')
+def exact_day(value):
+    if not isinstance(value,str) or not re.fullmatch(r'20\d{2}-\d{2}-\d{2}',value):return None
+    try:return datetime.fromisoformat(value).date().isoformat()
+    except ValueError:return None
+
+def date_metadata(r,q):
+    q=dict(q);day=exact_day(r[2])
+    if q.get('date_status') is None:
+        if day:
+            # Historical row dates are not evidence of publication. A reviewed source can establish one.
+            reviewed=q.get('provenance')=='public_article_web_review'
+            sh_verified=(r[7]=='https://jrj.sh.gov.cn/ZXYW178/20261218/668535a6ec10446f911fdad13864fa41.html'
+                         and day=='2026-12-18' and q.get('link_status')=='direct_verified')
+            q.update(date_status='confirmed' if reviewed or sh_verified else 'unconfirmed',
+                     date_kind='publication' if reviewed or sh_verified else 'unknown',
+                     publication_date=day if reviewed or sh_verified else None,
+                     date_evidence=('公开报道人工核对发布日期' if reviewed else '上海金融办公开栏目显示[2026-12-18]，原文直链已核验' if sh_verified else '历史索引日期，未独立确认原文发布日期'))
+        elif isinstance(r[2],str) and re.fullmatch(r'20\d{2}',r[2]):
+            q.update(date_status='year_only',date_kind='unknown',publication_date=None,date_evidence='历史记录仅有年份')
+        else:q.update(date_status='unknown',date_kind='unknown',publication_date=None,date_evidence='没有可核验的发布日期')
+    # Enforce the metadata contract: confirmed has a valid exact publication date.
+    if q['date_status']=='confirmed' and not exact_day(q.get('publication_date')):
+        q.update(date_status='unconfirmed',publication_date=None,date_kind='unknown',date_evidence='缺少有效发布日期')
+    q.setdefault('reported_date',r[2])
+    q.setdefault('updated_date',None)
+    q.setdefault('document_date',None)
+    q.setdefault('content_type','case_report');q.setdefault('policy_evidence',None)
+    return q
+
+def preserve_date(prev_r,prev_q,new_r,new_q):
+    old=date_metadata(prev_r,prev_q);new=date_metadata(new_r,new_q);r=list(new_r)
+    # Same title or same URL represents the same indexed report, not a new event.
+    # First trusted publication day survives rescans, redirects, snippets and repost detection.
+    if old.get('date_status')=='confirmed':
+        for field in ('date_status','date_kind','publication_date','reported_date','date_evidence','updated_date'):
+            new[field]=old.get(field)
+        if old.get('document_date') and not new.get('document_date'):new['document_date']=old['document_date']
+        r[2]=old['publication_date']
+    elif new.get('date_status')!='confirmed':
+        for field in ('date_status','date_kind','publication_date','reported_date','date_evidence','updated_date'):
+            new[field]=old.get(field)
+        r[2]=prev_r[2]
+    return r,new
+
 def jobs():
     signal=' OR '.join(CLAIMS.split('|'))
     # Moderate public discovery; publisher domain scope is an aid, not an attribution.
@@ -103,7 +147,8 @@ class PublicIndex(HTMLParser):
     def handle_endtag(self,tag):
         if tag!='a' or not self.href:return
         link=url.urljoin(self.base,self.href);title=clean(''.join(self.buf));self.href=None
-        date=re.search(r'(20[0-9]{2})[-/]?([01][0-9])[-/]?([0-3][0-9])',url.urlsplit(link).path)
+        display_date=re.search(r'\[(20[0-9]{2})-([01][0-9])-([0-3][0-9])\]$',title)
+        date=display_date or re.search(r'(20[0-9]{2})[-/]?([01][0-9])[-/]?([0-3][0-9])',url.urlsplit(link).path)
         if not date or source_for(link)!=self.source or link in self.seen or not classify(title) or not (12<=len(title)<=180):return
         try:
             dt=datetime(int(date[1]),int(date[2]),int(date[3]),tzinfo=TZ)
@@ -111,6 +156,7 @@ class PublicIndex(HTMLParser):
         self.seen.add(link)
         item=ET.Element('item')
         for k,v in {'title':title,'link':link,'pubDate':dt.strftime('%a, %d %b %Y %H:%M:%S %z'),'source':self.source['name']}.items():ET.SubElement(item,k).text=v
+        ET.SubElement(item,'finfirstDateEvidence').text='index_visible_date' if display_date else 'url_path_date'
         if len(self.items)<30:self.items.append(item)
 def parse(item,name,s,now):
     t=re.sub(r'\s*\[20[0-9]{2}-[0-9]{2}-[0-9]{2}\]$','',clean(item.findtext('title'))).split(' - ')[0][:180]
@@ -130,6 +176,11 @@ def parse(item,name,s,now):
     # Only an actual publisher-owned RSS description can be treated as a source excerpt.
     desc=clean(item.findtext('description'))
     q=dict(link_status=link_status(link),summary_status='missing',checked_at=now.isoformat(),source_category=publisher['category'] if publisher else None,evidence=('来源公开栏目/未核实正文' if name=='INDEX' else '聚合检索/未核实正文'))
+    explicit=(name=='RSS' and publisher==s) or (name=='INDEX' and publisher==s and item.findtext('finfirstDateEvidence')=='index_visible_date')
+    q.update(date_status='confirmed' if explicit else 'unconfirmed',date_kind='publication' if explicit else 'unknown',
+             publication_date=dt.date().isoformat() if explicit else None,reported_date=dt.date().isoformat(),
+             date_evidence='来源自有RSS pubDate' if name=='RSS' and explicit else ('发布者栏目明示日期' if explicit else '聚合检索/URL推断日期，原文日期待核'),
+             updated_date=None,content_type='case_report',policy_evidence=None)
     if name=='RSS' and publisher==s and meaningful(desc,t):
         desc=desc[:60].rstrip('，。； ')+'…' if len(desc)>60 else desc
         q.update(summary_status='source_excerpt',evidence='来源自有 RSS 摘录；正文未核验')
@@ -137,11 +188,14 @@ def parse(item,name,s,now):
     return [cat,claim,dt.date().isoformat(),t,desc,'自动收录，首创范围待核实',source,link],q
 class Article(HTMLParser):
     def __init__(self):
-        super().__init__(convert_charrefs=True);self.title='';self.description='';self.parts=[];self.active=None;self.buf=[]
+        super().__init__(convert_charrefs=True);self.title='';self.description='';self.parts=[];self.active=None;self.buf=[];self.published=[]
     def handle_starttag(self,tag,attrs):
         a=dict(attrs)
         if tag=='meta' and (a.get('name','').lower()=='description' or a.get('property','').lower()=='og:description'):
             self.description=a.get('content','')
+        if tag=='meta' and any(a.get(k,'').lower() in ('article:published_time','datepublished','pubdate','publishdate','publish_date','publication_date','date','date.published') for k in ('property','name','itemprop')):
+            # Generic Date metadata is intentionally omitted below unless explicitly publication-related.
+            if a.get('name','').lower()!='date':self.published.append(a.get('content',''))
         if tag in ('title','p'):
             self.active=tag;self.buf=[]
     def handle_data(self,data):
@@ -167,6 +221,15 @@ def enrich(r,q,now):
         if not paragraphs or re.search('登录|访问受限|错误页面|验证码|请开启JavaScript',document.title):return r,q
         excerpt=next((x for x in [document.description]+paragraphs[:6] if meaningful(x,r[3]) and re.search('金融|财政|经济|银行|债券|贷款|融资|试点|首单|首笔|首个|首创|保险|投资|税|企业|政策',x)),None)
         q.update(link_status='direct_verified',checked_at=now.isoformat(),source_category=src['category'],evidence='来源网页标题与正文段落核对成功')
+        pubdays={exact_day(v[:10]) for v in document.published if exact_day(v[:10])}
+        if len(pubdays)==1 and q.get('date_status')!='confirmed':
+            published=next(iter(pubdays));r=list(r);r[2]=published
+            q.update(date_status='confirmed',date_kind='publication',publication_date=published,date_evidence='来源页明示 publication metadata')
+        # Only classify policy documents when official publisher and explicit issuance both exist.
+        if src['category'] in ('中央机构','地方政府') and re.search(r'^关于.{3,}的通知$|^(?:.{2,12})?关于印发.{3,}(?:通知|办法|方案)$',r[3]) and any(re.search('现印发给你们|请认真贯彻执行|自.{0,20}起施行',p) for p in paragraphs[:12]):
+            q.update(content_type='policy_document',policy_evidence='官方发布者，标题及正文明确通知/规范性文件发布；不代表有效性认定')
+        elif re.search('政策解读|政策说明|答记者问',r[3]) and src['category'] in ('中央机构','地方政府'):
+            q.update(content_type='policy_explainer',policy_evidence='官方页面标题明示政策解读/说明')
         if excerpt and q['summary_status']!='legacy':
             # short attributed excerpt, never pretend to produce a synthesized summary
             r=list(r);r[4]=excerpt[:56].rstrip('，。； ')+('…' if len(excerpt)>56 else '')
@@ -178,15 +241,33 @@ def merge(old,found,now):
     oq=old.get('quality',{})
     for r in old.get('rows',[]):
         if isinstance(r,list) and len(r)==8 and all(isinstance(s,str) for s in r) and host_of(r[7]):
-            q=oq.get(r[7],legacy_quality(r))
+            q=date_metadata(r,oq.get(r[7],legacy_quality(r)))
             r=list(r);r[3]=re.sub(r'\s*\[20[0-9]{2}-[0-9]{2}-[0-9]{2}\]$','',r[3])
             if q.get('summary_status')=='missing':r[4]=MISSING
             index[key(r[3])]=(r,q)
+    byurl={r[7]:k for k,(r,q) in index.items()}
     score=lambda q: (q.get('summary_status') in ('source_excerpt','legacy'),q.get('link_status')=='direct_verified',q.get('summary_origin')=='editorial',q.get('link_status')=='publisher_unverified')
     for r,q in found:
-        k=key(r[3]);prev=index.get(k)
-        if prev and score(prev[1])>score(q):continue
-        index[k]=(r,q)
+        if r[7] in old.get('aliases',{}) and old['aliases'][r[7]] in byurl:continue
+        q=date_metadata(r,q)
+        k=byurl.get(r[7],key(r[3]));prev=index.get(k)
+        if prev:
+            # Matching title at a different URL may be a later reprint. Preserve prior
+            # canonical/report date rather than silently treating it as today's new case.
+            if prev[0][7]!=r[7] and prev[0][2]!=r[2] and exact_day(prev[0][2]) and exact_day(r[2]) and r[2]>prev[0][2]:
+                continue
+            if score(prev[1])>score(q):
+                # Better old summary/source can still gain trustworthy date only for same URL.
+                if prev[0][7]==r[7] and prev[1].get('date_status')!='confirmed' and q.get('date_status')=='confirmed':
+                    oldr,oldq=prev;oldr=list(oldr);oldr[2]=q['publication_date'];oldq=dict(oldq)
+                    for field in ('date_status','date_kind','publication_date','reported_date','date_evidence','updated_date'):oldq[field]=q.get(field)
+                    index[k]=(oldr,oldq)
+                continue
+            if prev[0][7]==r[7] or prev[1].get('date_status')=='confirmed':
+                r,q=preserve_date(*prev,r,q)
+            elif prev[1].get('date_status')!='confirmed' and q.get('date_status')!='confirmed':
+                r,q=preserve_date(*prev,r,q)
+        index[k]=(r,q);byurl[r[7]]=k
     records=sorted(index.values(),key=lambda v:(v[0][2],score(v[1])),reverse=True)
     return [r for r,q in records],{r[7]:q for r,q in records}
 def apply_reviewed_aliases(rows,quality,curated,old_aliases=None):
@@ -254,7 +335,7 @@ def main():
     for dest,old_related in old.get('related',{}).items():
         merged={r[7]:r for r in old_related+related.get(dest,[])}
         related[dest]=list(merged.values())
-    result=dict(old,schema_version=2,rows=rows,quality=quality,aliases=aliases,related=related,sources=list(source_states.values()) if not args.migrate_only else old.get('sources',list(source_states.values())))
+    result=dict(old,schema_version=3,rows=rows,quality=quality,aliases=aliases,related=related,sources=list(source_states.values()) if not args.migrate_only else old.get('sources',list(source_states.values())))
     if not args.migrate_only:result.update(checked=now.strftime('%Y-%m-%d %H:%M'),feeds=ok,scanned=scanned,scan=dict(status='partial' if failures else 'ok',attempted=ok+failures,succeeded=ok,failed=failures,items=scanned,matched=matched_auto,reviewed_seeded=len(found)-matched_auto))
     else:result.setdefault('scan',{'status':'legacy_snapshot','failed':None})
     temp=file.with_suffix(file.suffix+'.tmp')

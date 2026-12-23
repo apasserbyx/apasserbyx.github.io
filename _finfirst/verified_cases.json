@@ -60,6 +60,26 @@
       "可对照当地监管原文，核对主体准入、交易真实性审核及资金结算要求。",
       "上海市委金融办 · 来源人民银行上海总部",
       "https://jrj.sh.gov.cn/ZXYW178/20261217/6b057f3b3afa4ee6901f52e1b151073c.html"
+    ],
+    [
+      "经济",
+      "政策通知·首创首试",
+      "2026-12-23",
+      "国家发展改革委、国家数据局开展数据赋能服务业扩能提质行动",
+      "两部门在服务业数智化行动中，鼓励金融机构通过数字信用评估支持科技型初创、成长企业，并探索基于交易数据的脱核链贷。符合条件的自贸试验区和海南自贸港可开展更多数字领域创新试验。",
+      "跟踪供应链融资的数据使用、风险管理和试点条件；尚非具体业务已落地。",
+      "国家发展改革委、国家数据局",
+      "https://www.ndrc.gov.cn/xxgk/zcfb/tz/202612/t20261223_1410783.html"
+    ],
+    [
+      "金融",
+      "政策公告·创新测试",
+      "2026-12-18",
+      "京津冀一项金融科技跨区域创新应用进入测试运行",
+      "中国人民银行北京市分行公布，一项京津冀跨区域创新应用完成辅导及公示等阶段，开始测试运行，将面向用户提供服务。",
+      "跟踪测试运行阶段及监管条件；公告不等于正式大规模商用。",
+      "中国人民银行北京市分行（北京市地方金融管理局转载）",
+      "https://jrj.beijing.gov.cn/tztg/202612/t20261217_4998492.html"
     ]
   ],
   "quality": {
@@ -71,7 +91,15 @@
       "evidence": "2026-12-23 公开快讯正文，可直达；据广州日报转引，未独立认定首创。",
       "summary_style": "paraphrase",
       "provenance": "public_article_web_review",
-      "summary_origin": "editorial"
+      "summary_origin": "editorial",
+      "date_status": "confirmed",
+      "date_kind": "publication",
+      "publication_date": "2026-12-23",
+      "reported_date": "2026-12-23",
+      "date_evidence": "公开原文核对发布日期",
+      "updated_date": null,
+      "content_type": "case_report",
+      "policy_evidence": null
     },
     "https://www.yicai.com/brief/103502625.html": {
       "link_status": "direct_verified",
@@ -81,7 +109,15 @@
       "evidence": "2026-12-23 09:32 公开快讯正文；企业公告经第一财经转述，原始官微未核。",
       "summary_style": "paraphrase",
       "provenance": "public_article_web_review",
-      "summary_origin": "editorial"
+      "summary_origin": "editorial",
+      "date_status": "confirmed",
+      "date_kind": "publication",
+      "publication_date": "2026-12-23",
+      "reported_date": "2026-12-23",
+      "date_evidence": "公开原文核对发布日期",
+      "updated_date": null,
+      "content_type": "policy_related_report",
+      "policy_evidence": "企业公告及转载明确提及北京保险试点；非正式政策文件"
     },
     "https://www.jnjrb.gov.cn/col/col92086/art/2026/art_bcd315f0c8041784b956294da0c6a72e.html": {
       "link_status": "direct_verified",
@@ -91,7 +127,15 @@
       "evidence": "2026-12-22 发布会实录，企业与金融部门发言；原始政府信息。",
       "summary_style": "paraphrase",
       "provenance": "public_article_web_review",
-      "summary_origin": "editorial"
+      "summary_origin": "editorial",
+      "date_status": "confirmed",
+      "date_kind": "publication",
+      "publication_date": "2026-12-22",
+      "reported_date": "2026-12-22",
+      "date_evidence": "公开原文核对发布日期",
+      "updated_date": null,
+      "content_type": "case_report",
+      "policy_evidence": null
     },
     "https://xinwen.bjd.com.cn/content/s6b2a0d27e4b0e42f8f047537.html": {
       "link_status": "direct_verified",
@@ -101,7 +145,15 @@
       "evidence": "2026-12-22 北京日报原创采访正文；摘要不纳入姓名、健康详情或家庭资产信息。",
       "summary_style": "paraphrase",
       "provenance": "public_article_web_review",
-      "summary_origin": "editorial"
+      "summary_origin": "editorial",
+      "date_status": "confirmed",
+      "date_kind": "publication",
+      "publication_date": "2026-12-22",
+      "reported_date": "2026-12-22",
+      "date_evidence": "公开原文核对发布日期",
+      "updated_date": null,
+      "content_type": "case_report",
+      "policy_evidence": null
     },
     "https://www.qingdaonews.com/app/content/2026-12/18/content_23772970.htm": {
       "link_status": "direct_verified",
@@ -111,7 +163,15 @@
       "evidence": "2026-12-18 22:26 原创记者稿，公开全文；试点名单由商务部发布。",
       "summary_style": "paraphrase",
       "provenance": "public_article_web_review",
-      "summary_origin": "editorial"
+      "summary_origin": "editorial",
+      "date_status": "confirmed",
+      "date_kind": "publication",
+      "publication_date": "2026-12-18",
+      "reported_date": "2026-12-18",
+      "date_evidence": "公开原文核对发布日期",
+      "updated_date": null,
+      "content_type": "policy_related_report",
+      "policy_evidence": "报道明确对应商务部绿色消费试点名单，不是政策原文"
     },
     "https://jrj.sh.gov.cn/ZXYW178/20261217/6b057f3b3afa4ee6901f52e1b151073c.html": {
       "link_status": "direct_verified",
@@ -121,7 +181,55 @@
       "evidence": "2026-12-17 官方转载政策解读；与12月22日中行具体首单是相关而非同一条事件。",
       "summary_style": "paraphrase",
       "provenance": "public_article_web_review",
-      "summary_origin": "editorial"
+      "summary_origin": "editorial",
+      "date_status": "confirmed",
+      "date_kind": "publication",
+      "publication_date": "2026-12-17",
+      "reported_date": "2026-12-17",
+      "date_evidence": "公开原文核对发布日期",
+      "updated_date": null,
+      "content_type": "policy_explainer",
+      "policy_evidence": "上海市政府金融部门转载人民银行上海总部试点安排说明；不是法规全文"
+    },
+    "https://www.ndrc.gov.cn/xxgk/zcfb/tz/202612/t20261223_1410783.html": {
+      "link_status": "direct_verified",
+      "summary_status": "source_excerpt",
+      "checked_at": "2026-12-23",
+      "source_category": "中央机构",
+      "record_type": "policy",
+      "summary_style": "paraphrase",
+      "summary_origin": "editorial",
+      "provenance": "public_article_web_review",
+      "evidence": "官方详情页明确2026-12-23发布，制发落款2026-12-09；发改数据〔2026〕1801号，正文第四、十一项。",
+      "date_status": "confirmed",
+      "date_kind": "publication",
+      "publication_date": "2026-12-23",
+      "reported_date": "2026-12-23",
+      "document_date": "2026-12-09",
+      "date_evidence": "官方详情页明确2026-12-23发布，制发落款2026-12-09；发改数据〔2026〕1801号，正文第四、十一项。",
+      "updated_date": null,
+      "content_type": "policy_document",
+      "policy_evidence": "官方通知原文，发改数据〔2026〕1801号；正式通知不等于实施结果。"
+    },
+    "https://jrj.beijing.gov.cn/tztg/202612/t20261217_4998492.html": {
+      "link_status": "direct_verified",
+      "summary_status": "source_excerpt",
+      "checked_at": "2026-12-23",
+      "source_category": "地方政府",
+      "record_type": "policy",
+      "summary_style": "paraphrase",
+      "summary_origin": "editorial",
+      "provenance": "public_article_web_review",
+      "evidence": "官方详情页时间2026-12-18，正文工作组落款12/18；图表未提取，不虚构具体产品。",
+      "date_status": "confirmed",
+      "date_kind": "publication",
+      "publication_date": "2026-12-18",
+      "reported_date": "2026-12-18",
+      "document_date": "2026-12-18",
+      "date_evidence": "官方详情页时间2026-12-18，正文工作组落款12/18；图表未提取，不虚构具体产品。",
+      "updated_date": null,
+      "content_type": "policy_document",
+      "policy_evidence": "北京市地方金融管理局转载人民银行北京市分行正式测试运行公告；非规章全文。"
     }
   },
   "alias_patterns": {
