@@ -16,6 +16,7 @@ def read(job):
     term,signal,name=job
     q=url.quote(term+' ('+signal+')')
     link=('https://news.google.com/rss/search?hl=zh-CN&gl=CN&ceid=CN:zh-Hans&q='+q+'%20when%3A7d' if name=='Google' else 'https://www.bing.com/news/search?format=rss&setlang=zh-cn&mkt=zh-CN&q='+q)
+    if name=='中国新闻网':link='https://www.chinanews.com.cn/rss/'+term+'.xml'
     try:
         root=ET.fromstring(net.urlopen(net.Request(link,headers={'User-Agent':'Mozilla/5.0'}),timeout=12).read(3000000))
         if root.find('channel') is None:return None
@@ -41,9 +42,10 @@ def parse(item,name):
     desc=clean(item.findtext('description')).replace(t,'').strip(' -')
     if len(desc)<28 or '<ol' in (item.findtext('description') or '') or desc==source:
         desc='标题导读 · '+cat+'领域'+m[0]+'报道，'+('关注试点地区、政策适用对象及实施期限。' if '试点' in t else '关注首创的业务范围、实施机构和落地条件。')
-    elif len(desc)>115:desc=desc[:115]+'…'
+    elif len(desc)>68:desc=desc[:68]+'…'
     return [cat,m[0],date.date().isoformat(),t,desc,'自动收录，范围待核实',source,link]
 jobs=[(t,s,n) for t in topics for s in signals for n in ('Google','Bing')]
+jobs.extend([(t,'','中国新闻网') for t in ['finance','scroll-news']])
 items=[];ok=0
 with ThreadPoolExecutor(5) as pool:
     for batch in pool.map(read,jobs):
@@ -55,6 +57,7 @@ for item,name in items:
     except (TypeError,ValueError,OverflowError,AttributeError):continue
     if not r:continue
     k=key(r[3]);prev=index.get(k)
+    if prev and 'news.google.com' in r[7] and 'news.google.com' not in prev[7]:continue
     if prev and not prev[4].startswith(('自动收录','标题导读')):continue
     index[k]=r
 rows=sorted(index.values(),key=lambda r:r[2],reverse=True)
