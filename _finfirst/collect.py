@@ -99,6 +99,28 @@ def preserve_date(prev_r,prev_q,new_r,new_q):
         r[2]=prev_r[2]
     return r,new
 
+# These eight URLs appeared in the public curated seed before first-seen tracking.
+# Keep the baseline even if an editor removes an old seed later. Match URL only;
+# matching titles at different URLs do not justify suppressing a new report link.
+HISTORICAL_SEED_URLS=frozenset((
+    'https://tt.jxnews.com.cn/news/2912564',
+    'https://finance.sina.com.cn/jjxw/2026-12-22/doc-inkeyxxu2594405.shtml',
+    'https://online.foshanplus.com/FS_PLUS/1090052.html?alias=toutiao&cids=20&nav=district-sanshui-toutiao',
+    'https://www.mofcom.gov.cn/zwgk/gztz/art/2026/art_266436c73dc441378f6600fcb2c264ee.html',
+    'https://finance.eastmoney.com/a/202612183958955496.html',
+    'https://www.gzw.sh.gov.cn/shgzw_zxzx_gqdt/20260907/e9e910bc6db7410c97da3eba715878e1.html',
+    'https://www.mof.gov.cn/zhengwuxinxi/xinwenlianbo/yunnancaizhengxinxilianbo/202106/t20210603_3714133.htm',
+    'https://www.mof.gov.cn/zhuantihuigu/2020bghb_15240/202103/P020210301594481371909.pdf#page=29',
+))
+def historical_seed_urls(path=BASE.parent/'finfirst'/'seed.js'):
+    # Parse only a literal URL in the final array element, never execute JavaScript.
+    urls=set(HISTORICAL_SEED_URLS)
+    if path.exists():
+        text=path.read_text(encoding='utf8')
+        for _,link in re.findall(r""",\s*(['\"])(https://[^'\"]+)\1\s*\]""",text):
+            if host_of(link):urls.add(link)
+    return urls
+
 def jobs():
     signal=' OR '.join(CLAIMS.split('|'))
     # Moderate public discovery; publisher domain scope is an aid, not an attribution.
@@ -341,7 +363,7 @@ def main():
     ap=argparse.ArgumentParser();ap.add_argument('--file',type=Path,default=FILE);ap.add_argument('--migrate-only',action='store_true');ap.add_argument('--quick',action='store_true');args=ap.parse_args()
     now=datetime.now(TZ);file=args.file
     old=json.loads(file.read_text(encoding='utf8')) if file.exists() else {}
-    found=[];ok=0;scanned=0;failures=0;observed_urls=set()
+    found=[];ok=0;scanned=0;failures=0;observed_urls=set();seed_history=historical_seed_urls()
     schedule=list(jobs())
     detail_jobs=[('detail','DETAIL',src) for src in SOURCE_REGISTRY]
     health=initialize_health(schedule+detail_jobs,old.get('health',{}),active=not args.migrate_only)
@@ -351,7 +373,7 @@ def main():
             results=list(pool.map(read,schedule))
         old_quality=old.get('quality',{});old_aliases=old.get('aliases',{})
         source_job=[]
-        known_urls={r[7] for r in old.get('rows',[])}|set(old_aliases)
+        known_urls={r[7] for r in old.get('rows',[])}|set(old_aliases)|seed_history
         new_seen=set()
         for job,items,error,candidate_count in results:
             if error:failures+=1
@@ -426,7 +448,7 @@ def main():
     result=dict(old,schema_version=5,rows=rows,quality=quality,aliases=aliases,alias_provenance=alias_provenance,related=related,sources=sources_from_health(health),health=dict(as_of=now.isoformat() if not args.migrate_only else old.get('health',{}).get('as_of'),channels=list(health.values())))
     review_file=BASE/'event_review.json'
     review=json.loads(review_file.read_text(encoding='utf8')) if review_file.exists() else {}
-    result.update(build_event_index(old,rows,quality,aliases,related,review,observed_urls if not args.migrate_only else set(),now))
+    result.update(build_event_index(old,rows,quality,aliases,related,review,observed_urls-seed_history if not args.migrate_only else set(),now))
     if not args.migrate_only:
         total=group_channels(list(health.values()))
         result['scan']=dict(status='failed' if not ok else 'partial' if total['failed'] else 'ok',attempted_at=now.isoformat(),attempted=total['attempted'],succeeded=total['succeeded'],failed=total['failed'],items=scanned,matched=matched_auto,new_matches=len(new_seen),reviewed_seeded=len(found)-matched_auto,verified=sum(c['verified'] for c in health.values() if c['transport']=='DETAIL'))

@@ -160,6 +160,21 @@ class Intake(unittest.TestCase):
         r,q=parse(ix.items[0],'INDEX',src,NOW);self.assertEqual(r[1],'政策（待核）');self.assertEqual(q['content_type'],'case_report')
     def test_attachment_filename_is_not_summary(self):
         self.assertFalse(meaningful('《关于完善民营企业参与国家重大项目建设长效机制的实施方案》.pdf附件，见通知正文。','关于印发方案的通知'))
+    def test_seed_history_exact_url_observation_excluded(self):
+        seed=next(iter(HISTORICAL_SEED_URLS))
+        self.assertEqual(len(HISTORICAL_SEED_URLS),8)
+        self.assertTrue(HISTORICAL_SEED_URLS <= historical_seed_urls())
+        seed_row=['金融','案例','2026-12-22',T,'摘要','线索','已有精选',seed]
+        different=seed_row.copy();different[7]='https://www.stcn.com/article/other.html'
+        qs={r[7]:legacy_quality(r) for r in (seed_row,different)}
+        observed={seed,different[7]}-historical_seed_urls()
+        result=build_event_index({},[seed_row,different],qs,{}, {},{},observed,NOW)
+        self.assertIsNone(result['quality'][seed]['first_seen_at'])
+        self.assertEqual(result['quality'][different[7]]['first_seen_basis'],'observed')
+        with TemporaryDirectory() as tmp:
+            seedfile=Path(tmp)/'seed.js';seedfile.write_text("const FINFIRST_SEED = [['title','https://www.stcn.com/article/new-seed.html']];",encoding='utf8')
+            self.assertIn('https://www.stcn.com/article/new-seed.html',historical_seed_urls(seedfile))
+            self.assertIn(seed,historical_seed_urls(seedfile))
     def test_date(self):
         self.assertIsNone(parse(item(date='Wed, 01 Dec 2021 01:00:00 GMT'),'Google',None,NOW))
 if __name__=='__main__':unittest.main()

@@ -1,6 +1,6 @@
 'use strict';
 (() => {
- const $=id=>document.getElementById(id), rows=[], seen=new Set(), byTitle=new Set();
+ const $=id=>document.getElementById(id), rows=[], seen=new Set();
  if(!$('date-picker')||!$('content-type')||!$('verified-toggle')||!$('health-overview')||!$('basis-discovery')||!$('event-panel')){if($('sync'))$('sync').textContent='页面缓存版本不一致，请刷新页面后再查看。';return;}
  let view='all', limit=18, current=[], availableFeed=null, stars=new Set(), dateMode='today', selectedDate='', previousQuality='', dateBasis='publication', selectedEvent='', initialEventOpened=false;
  try {const old=JSON.parse(localStorage.getItem('stars')||'[]'); if(Array.isArray(old)) stars=new Set(old.filter(v=>typeof v==='string'));} catch {}
@@ -13,14 +13,14 @@
   if(!Array.isArray(raw)||raw.length<8||!raw.slice(0,8).every(x=>typeof x==='string')) return;
   const [domain,claim,date,title,summary,idea,source,url]=raw;
   const href=safeURL(url); if(!href||!title.trim()||!source.trim())return;
-  if(seen.has(href)||byTitle.has(normalize(title))){
+  if(seen.has(href)){
     if(!curated){
       const existing=rows.find(r=>r.href===href);
       if(existing&&existing.curated){existing.info=info;if(info.link_status==='direct_verified'&&!isAggregate(url)){existing.verified=true;existing.link=info.link_status;}}
     }
     return;
   }
-  seen.add(href); byTitle.add(normalize(title));
+  seen.add(href);
   const link=curated?(isAggregate(url)?'aggregator':'publisher_unverified'):(info.link_status|| (isAggregate(url)?'aggregator':'unknown'));
   const verified=link==='direct_verified'&&!isAggregate(url);
   const editorial=info.summary_status==='reviewed_summary'||info.summary_origin==='editorial';
@@ -94,7 +94,7 @@
  }
  function showCounts(){
   $('today-count').textContent=countDays(1);$('week-count').textContent=countDays(7);$('all-count').textContent=rows.length;
-  $('verified-count').textContent=rows.filter(r=>r.curated).length+' 条精选 / '+rows.filter(r=>r.verified&&r.summary&&!r.curated).length+' 条已核链接＋简介';
+  $('verified-count').textContent=(Array.isArray(availableFeed?.rows)?'原索引 '+availableFeed.rows.length+' 条；展示含精选补充 · ':'仅精选资料 · ')+rows.filter(isReadable).length+' 条可读（按链接条目）';
   $('source-count').textContent=new Set(rows.map(r=>normalize(r.source))).size;
   $('favorite-count').textContent=rows.filter(isFavorite).length;
   const daily=rows.filter(r=>firstSeenDate(r)===day()).length, unknown=rows.filter(r=>!firstSeenDate(r)).length;
@@ -109,6 +109,7 @@
    if(view==='favorites')render();else{star.textContent=isFavorite(r)?'★ 已收藏':'☆ 收藏';star.setAttribute('aria-pressed',String(isFavorite(r)));showCounts();updateQualityBoard();}
   },'star');star.setAttribute('aria-pressed',String(isFavorite(r)));star.setAttribute('aria-label','收藏：'+r.title);
   info.append(group,star);card.append(info,el('h3',r.title));
+  if(rows.some(other=>other!==r&&normalize(other.title)===normalize(r.title)))card.append(el('p','存在同题不同来源或入口；未据标题合并，不据此判断事件数。','meta'));
   if(dateBasis==='discovered')card.append(el('p','首次收录：'+(firstSeenDate(r)||'未知')+'（不是发布日期）','meta'));
   const event=eventForRow(r);if(event){const link=el('a','同一事件来源 · 查看归并详情 ↗','event-link');link.href=eventHref(event.event_id);link.addEventListener('click',ev=>{if(ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.altKey)return;ev.preventDefault();openEvent(event.event_id);});card.append(link);}
   if(r.summary){card.append(el('div',r.curated?'精选简介':r.editorial?'据来源整理':'来源摘录（非 AI 摘要）','meta'),el('p',r.summary));}else card.append(el('p','暂无可用来源正文摘录，请前往报道链接核对详情。','meta'));
@@ -314,7 +315,15 @@
    if(aliases){let changed=false;for(const old of [...stars]){const replacement=Object.prototype.hasOwnProperty.call(aliases,old)?aliases[old]:null;if(typeof replacement==='string'&&safeURL(replacement)){stars.delete(old);stars.add(replacement);changed=true;}}
     if(changed){try{localStorage.setItem('stars',JSON.stringify([...stars]));}catch{}}
    }
-   for(const row of f.rows){const info=(f.quality&&typeof f.quality==='object'&&f.quality[row?.[7]])||{};add(row,false,info);}
+   // Only exact safe URL duplicates and explicit collector aliases are collapsed.
+   // A matching title alone is never evidence of an identical report.
+   const availableURLs=new Set(f.rows.filter(Array.isArray).map(r=>safeURL(r[7])).filter(Boolean));
+   const aliasDestination=url=>{
+    if(!aliases)return null;const candidate=Object.prototype.hasOwnProperty.call(aliases,url)?safeURL(aliases[url]):null;
+    return candidate&&candidate!==safeURL(url)&&availableURLs.has(candidate)?candidate:null;
+   };
+   for(let i=rows.length-1;i>=0;i--){if(aliasDestination(rows[i].key)){seen.delete(rows[i].href);rows.splice(i,1);}}
+   for(const row of f.rows){if(!Array.isArray(row)||aliasDestination(row[7]))continue;const info=(f.quality&&typeof f.quality==='object'&&f.quality[row?.[7]])||{};add(row,false,info);}
    const checked=typeof f.checked==='string'?f.checked:'时间未知';
    $('sync').textContent='索引：'+checked+(origin==='cached'?'（站点备份）':'（北京时间）');
    const state=typeof f.scan?.status==='string'?f.scan.status:'unknown';
