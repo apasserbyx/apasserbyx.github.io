@@ -24,6 +24,8 @@ jobs:
         run: python3 -m unittest discover -s _finfirst -p 'test*.py'
       - name: Collect public sources
         run: python3 _finfirst/collect.py
+      - name: Verify event and discovery integrity before publishing
+        run: python3 _finfirst/validate_events.py finfirst/feed.json
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

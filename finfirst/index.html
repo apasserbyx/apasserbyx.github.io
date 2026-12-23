@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="首创观察，经济金融与财政改革的首创、试点案例索引。">
 <title>首创观察 · 经济金融创新案例库</title>
-<link rel="stylesheet" href="./style.css?v=health-1">
-<script defer src="./seed.js?v=health-1"></script>
-<script defer src="./app.js?v=health-1"></script>
+<link rel="stylesheet" href="./style.css?v=events-1">
+<script defer src="./seed.js?v=events-1"></script>
+<script defer src="./app.js?v=events-1"></script>
 </head>
 <body>
 <a class="skip" href="#library">跳到案例库</a>
@@ -35,10 +35,10 @@
   <div class="filter-panel">
    <label class="search-label" for="q">关键词检索</label><input id="q" type="search" placeholder="搜索机构、地区、创新关键词" autocomplete="off">
    <div class="date-toolbar" aria-label="按发布日期浏览">
-   <div class="date-presets" role="group" aria-label="日期快捷选择"><button type="button" id="date-today" aria-pressed="true">今天</button><button type="button" id="date-yesterday" aria-pressed="false">昨天</button><button type="button" id="date-week" aria-pressed="false">近7天</button><button type="button" id="date-all" aria-pressed="false">全部</button><button type="button" id="date-unknown" aria-pressed="false">日期待核</button></div>
+   <div class="date-basis" role="group" aria-label="日期口径"><button id="basis-publication" type="button" aria-pressed="true">按发布日期</button><button id="basis-discovery" type="button" aria-pressed="false">按收录时间（新发现）</button></div><div class="date-presets" role="group" aria-label="日期快捷选择"><button type="button" id="date-today" aria-pressed="true">今天</button><button type="button" id="date-yesterday" aria-pressed="false">昨天</button><button type="button" id="date-week" aria-pressed="false">近7天</button><button type="button" id="date-all" aria-pressed="false">全部</button><button type="button" id="date-unknown" aria-pressed="false">日期待核</button></div>
    <div class="date-selection"><button type="button" id="date-prev" aria-label="前一天">‹</button><label for="date-picker">选发布日期</label><input type="date" id="date-picker"><button type="button" id="date-next" aria-label="后一天">›</button><button type="button" id="date-share">复制筛选链接</button></div>
    <p class="note" id="date-hint">按北京时间真实发布日期查看，同一天的线索集中展示；未确认日期不会混入。</p>
-   <p id="share-status" class="note" role="status" hidden></p>
+   <p id="discovery-scope" class="note"></p><p id="share-status" class="note" role="status" hidden></p>
    </div>
    <div class="filters">
     <label>内容类型<select id="content-type"><option value="">全部内容</option><option value="policy">政策文件及相关</option><option value="policy_document">政策原文</option><option value="policy_explainer">政策解读与相关报道</option><option value="case_report">案例与报道</option></select></label>
@@ -52,7 +52,7 @@
    <div><h3>阅读质量 <span id="quality-scope">当前日期与筛选条件</span></h3><div class="quality-numbers"><strong id="ready-count">–</strong><span>可读</span><strong id="pending-count">–</strong><span>需核对</span><span id="quality-denominator"></span></div></div>
    <button class="primary" type="button" id="verified-toggle" aria-pressed="false">仅看已核＋有简介</button>
    <p class="note">可读指已核发布者链接且有可用简介；不代表独立认定首创。需核对包括聚合线索、缺简介或未核链接。</p>
-  </section><p id="count" role="status"></p>
+  </section><section class="event-panel" id="event-panel" aria-label="归并事件来源详情" hidden></section><p id="count" role="status"></p>
   <div id="list"></div>
   <div class="load"><button id="load-more" hidden>加载更多</button></div>
   <noscript><p>浏览案例需启用 JavaScript。可通过来源检索公开报道。</p></noscript>
@@ -63,7 +63,7 @@
   <section class="side-card"><div class="side-title"><span class="eyebrow dark">SOURCES</span><h2>来源健康</h2></div><p id="source-status" class="note">等待索引状态</p><div id="health-overview" class="health-overview"></div><details><summary>查看渠道与逐源状态</summary><div id="source-list"></div></details><div class="divider"></div><p class="note">继续查找当天报道：</p><a class="external" href="https://www.bing.com/search?q=金融+%22全国首单%22&amp;filters=ex1%3a%22ez1%22" target="_blank" rel="noopener noreferrer">金融全国首单 ↗</a><a class="external" href="https://www.bing.com/search?q=财政+%22全国首创%22&amp;filters=ex1%3a%22ez1%22" target="_blank" rel="noopener noreferrer">财政全国首创 ↗</a></section>
  </aside>
 </div>
-<footer><p><strong>首创观察</strong> · 公共报道与创新案例索引</p><p>“全国首创”等沿用来源报道口径，未经独立认定。仅已确认发布日期参与按日统计；未核实日期归入日期待核。政策报道发布日期不等于文件印发日期；自动线索与来源摘录非核实结论，非投资建议。收藏仅保存在当前浏览器。</p><a href="/">返回漫游实验室</a></footer>
+<footer><p><strong>首创观察</strong> · 公共报道与创新案例索引</p><p>“全国首创”等沿用来源报道口径，未经独立认定。首页发布统计仅含已确认发布日期；按收录时间展示新发现的单篇报道，而非事件首次发生或今天发布。未核实日期归入日期待核。政策报道发布日期不等于文件印发日期；自动线索与来源摘录非核实结论，非投资建议。收藏仅保存在当前浏览器。</p><a href="/">返回漫游实验室</a></footer>
 </main>
 </body>
 </html>

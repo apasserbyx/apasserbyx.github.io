@@ -36,7 +36,7 @@ class Intake(unittest.TestCase):
         q['summary_status']='legacy'
         r2,q2=parse(item(link='https://news.google.com/rss/articles/123'),'Google',None,NOW)
         rows,quality=merge({'rows':[r],'quality':{r[7]:q}},[(r2,q2)],NOW)
-        self.assertEqual(rows,[r])
+        self.assertEqual(len(rows),2);self.assertIn(r,rows)
     def test_enrich_no_wrong_page(self):
         r,q=parse(item(),'Google',None,NOW)
         class Headers(dict):
@@ -67,6 +67,10 @@ class Intake(unittest.TestCase):
         old=r.copy();old[2]='2025-12-23';old[7]='https://news.google.com/rss/articles/old'
         c={'rows':[dest],'alias_patterns':{dest[7]:'全国首笔金融创新贷款'},'alias_date_window_days':3}
         quality={a[7]:dict(q) for a in (r,dest,direct,old)}
+        quality[dest[7]]['link_status']='direct_verified'
+        unresolved,*_=apply_reviewed_aliases([r,dest,direct,old],quality,c)
+        self.assertEqual(len(unresolved),4)
+        c['exact_aliases']={r[7]:dest[7]}
         rows,qs,aliases,rel=apply_reviewed_aliases([r,dest,direct,old],quality,c)
         self.assertEqual(rows,[dest,direct,old]);self.assertEqual(aliases,{r[7]:dest[7]})
         self.assertEqual(rel[dest[7]],[r])
@@ -99,7 +103,7 @@ class Intake(unittest.TestCase):
         old,q=parse(item(link=link,date='Tue, 22 Dec 2026 01:00:00 GMT'),'RSS',src,NOW)
         new,nq=parse(item(link='https://www.chinanews.com.cn/cj/b'),'RSS',src,NOW)
         rs,quality=merge({'rows':[old],'quality':{old[7]:q}},[(new,nq)],NOW)
-        self.assertEqual(rs,[old]);self.assertEqual(quality[link]['publication_date'],'2026-12-22')
+        self.assertEqual(len(rs),2);self.assertIn(old,rs);self.assertEqual(quality[link]['publication_date'],'2026-12-22')
         old2,q2=parse(item(link='https://news.google.com/rss/articles/x',date='Tue, 22 Dec 2026 01:00:00 GMT'),'Google',None,NOW)
         new2,nq2=parse(item(link=old2[7]),'Google',None,NOW)
         rs,quality=merge({'rows':[old2],'quality':{old2[7]:q2}},[(new2,nq2)],NOW)
@@ -128,7 +132,7 @@ class Intake(unittest.TestCase):
         record_channel(d2,NOW,True,3,0);self.assertEqual(d2['consecutive_failures'],0);self.assertEqual(d2['last_success_at'],NOW.isoformat())
     def test_all_failure_keeps_snapshot(self):
         r,q=parse(item(),'Google',None,NOW)
-        old={'rows':[r],'quality':{r[7]:q},'checked':'2026-12-22 08:00','feeds':2,'scanned':10,'aliases':{'old':'new'},'related':{}}
+        old={'schema_version':5,'rows':[r],'quality':{r[7]:q},'checked':'2026-12-22 08:00','feeds':2,'scanned':10,'aliases':{'old':'new'},'related':{},'events':[{'event_id':'old','first_seen_at':None}],'reports':{'old':{'url':r[7],'first_seen_at':None}},'event_id_aliases':{'prior':'old'},'event_relations':[]}
         job=('test','Google',None)
         with TemporaryDirectory() as tmp:
             file=Path(tmp)/'feed.json';file.write_text(json.dumps(old),encoding='utf8')

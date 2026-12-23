@@ -6,6 +6,7 @@ from datetime import datetime, timezone, timedelta
 from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
 import argparse, os, hashlib
+from events import build_event_index
 TZ = timezone(timedelta(hours=8))
 BASE = Path(__file__).resolve().parent
 FILE = BASE.parent / 'finfirst/feed.json'
@@ -250,18 +251,14 @@ def merge(old,found,now):
             q=date_metadata(r,oq.get(r[7],legacy_quality(r)))
             r=list(r);r[3]=re.sub(r'\s*\[20[0-9]{2}-[0-9]{2}-[0-9]{2}\]$','',r[3])
             if q.get('summary_status')=='missing':r[4]=MISSING
-            index[key(r[3])]=(r,q)
+            index[r[7]]=(r,q)
     byurl={r[7]:k for k,(r,q) in index.items()}
     score=lambda q: (q.get('summary_status') in ('source_excerpt','legacy'),q.get('link_status')=='direct_verified',q.get('summary_origin')=='editorial',q.get('link_status')=='publisher_unverified')
     for r,q in found:
         if r[7] in old.get('aliases',{}) and old['aliases'][r[7]] in byurl:continue
         q=date_metadata(r,q)
-        k=byurl.get(r[7],key(r[3]));prev=index.get(k)
+        k=r[7];prev=index.get(k)
         if prev:
-            # Matching title at a different URL may be a later reprint. Preserve prior
-            # canonical/report date rather than silently treating it as today's new case.
-            if prev[0][7]!=r[7] and prev[0][2]!=r[2] and exact_day(prev[0][2]) and exact_day(r[2]) and r[2]>prev[0][2]:
-                continue
             if score(prev[1])>score(q):
                 # Better old summary/source can still gain trustworthy date only for same URL.
                 if prev[0][7]==r[7] and prev[1].get('date_status')!='confirmed' and q.get('date_status')=='confirmed':
@@ -287,14 +284,11 @@ def apply_reviewed_aliases(rows,quality,curated,old_aliases=None):
         target=None
         # Alias only unreviewed aggregator URLs; never merge independent source pages.
         if link_status(link)=='aggregator' and quality.get(link,{}).get('summary_status')!='source_excerpt':
-            explicit=curated.get('exact_aliases',{}).get(link)
-            if explicit in byurl and explicit in present and quality.get(explicit,{}).get('link_status')=='direct_verified':target=explicit
-            for dest,pattern in curated.get('alias_patterns',{}).items():
-                if target or dest not in byurl or dest not in present or not re.search(pattern,r[3]):continue
-                try:days=abs((datetime.fromisoformat(r[2])-datetime.fromisoformat(byurl[dest][2])).days)
-                except ValueError:continue
-                if days<=min(7,curated.get('alias_date_window_days',3)):
-                    target=dest;break
+            explicit=aliases.get(link) or curated.get('exact_aliases',{}).get(link)
+            # Only existing or review-confirmed exact URL aliases; a title pattern alone
+            # never proves a newly discovered report belongs to a previously reviewed event.
+            if explicit in present and quality.get(explicit,{}).get('link_status')=='direct_verified':
+                target=explicit
         if target:
             aliases[link]=target
             related.setdefault(target,[]).append(r)
@@ -347,7 +341,7 @@ def main():
     ap=argparse.ArgumentParser();ap.add_argument('--file',type=Path,default=FILE);ap.add_argument('--migrate-only',action='store_true');ap.add_argument('--quick',action='store_true');args=ap.parse_args()
     now=datetime.now(TZ);file=args.file
     old=json.loads(file.read_text(encoding='utf8')) if file.exists() else {}
-    found=[];ok=0;scanned=0;failures=0
+    found=[];ok=0;scanned=0;failures=0;observed_urls=set()
     schedule=list(jobs())
     detail_jobs=[('detail','DETAIL',src) for src in SOURCE_REGISTRY]
     health=initialize_health(schedule+detail_jobs,old.get('health',{}),active=not args.migrate_only)
@@ -358,7 +352,6 @@ def main():
         old_quality=old.get('quality',{});old_aliases=old.get('aliases',{})
         source_job=[]
         known_urls={r[7] for r in old.get('rows',[])}|set(old_aliases)
-        known_titles={key(r[3]) for r in old.get('rows',[])}
         new_seen=set()
         for job,items,error,candidate_count in results:
             if error:failures+=1
@@ -368,10 +361,10 @@ def main():
                 try:record=parse(item,n,ss,now)
                 except (TypeError,ValueError,OverflowError,AttributeError):continue
                 if record:
-                    found.append(record);source_job.append(channel_for(job)['id']);matches+=1
+                    found.append(record);observed_urls.add(record[0][7]);source_job.append(channel_for(job)['id']);matches+=1
                     row,quality=record
-                    if row[7] not in known_urls and key(row[3]) not in known_titles and key(row[3]) not in new_seen:
-                        new_seen.add(key(row[3]));new_matches+=1
+                    if row[7] not in known_urls and row[7] not in new_seen:
+                        new_seen.add(row[7]);new_matches+=1
             record_channel(health[channel_for(job)['id']],now,not error,candidate_count,matches)
             health[channel_for(job)['id']]['new_matches']=new_matches
         # Retry a small number of old pending direct publisher candidates in addition to today's matching results.
@@ -404,7 +397,7 @@ def main():
         if not isinstance(valid,list) or not valid or any(not isinstance(r,list) or len(r)!=8 or not host_of(r[7]) for r in valid):
             raise RuntimeError('No usable prior index; all collection channels failed')
         total=group_channels(list(health.values()))
-        result=dict(old,sources=sources_from_health(health),schema_version=4,health=dict(as_of=now.isoformat(),channels=list(health.values())),
+        result=dict(old,sources=sources_from_health(health),health=dict(as_of=now.isoformat(),channels=list(health.values())),
                     scan=dict(status='failed',attempted_at=now.isoformat(),attempted=total['attempted'],succeeded=0,failed=total['failed'],items=0,matched=0,reviewed_seeded=0,verified=0))
         temp=file.with_suffix(file.suffix+'.tmp');temp.write_text(json.dumps(result,ensure_ascii=False,separators=(',',':')),encoding='utf8');os.replace(temp,file)
         print('all collection channels failed; preserved article snapshot and recorded failure')
@@ -430,7 +423,10 @@ def main():
         merged={r[7]:r for r in old_related+related.get(dest,[])}
         related[dest]=list(merged.values())
     related={dest:list({r[7]:r for r in rs}.values()) for dest,rs in related.items()}
-    result=dict(old,schema_version=4,rows=rows,quality=quality,aliases=aliases,alias_provenance=alias_provenance,related=related,sources=sources_from_health(health),health=dict(as_of=now.isoformat() if not args.migrate_only else old.get('health',{}).get('as_of'),channels=list(health.values())))
+    result=dict(old,schema_version=5,rows=rows,quality=quality,aliases=aliases,alias_provenance=alias_provenance,related=related,sources=sources_from_health(health),health=dict(as_of=now.isoformat() if not args.migrate_only else old.get('health',{}).get('as_of'),channels=list(health.values())))
+    review_file=BASE/'event_review.json'
+    review=json.loads(review_file.read_text(encoding='utf8')) if review_file.exists() else {}
+    result.update(build_event_index(old,rows,quality,aliases,related,review,observed_urls if not args.migrate_only else set(),now))
     if not args.migrate_only:
         total=group_channels(list(health.values()))
         result['scan']=dict(status='failed' if not ok else 'partial' if total['failed'] else 'ok',attempted_at=now.isoformat(),attempted=total['attempted'],succeeded=total['succeeded'],failed=total['failed'],items=scanned,matched=matched_auto,new_matches=len(new_seen),reviewed_seeded=len(found)-matched_auto,verified=sum(c['verified'] for c in health.values() if c['transport']=='DETAIL'))
