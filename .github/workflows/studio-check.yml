@@ -1,0 +1,22 @@
+name: Studio check
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.2'
+      - run: |
+          for file in assets/site.js assets/apx-*.js; do node --check "$file"; done
+          gem install github-pages --no-document
+          jekyll build
+          python tests/check_build.py
