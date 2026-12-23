@@ -22,6 +22,17 @@
     } catch {}
   </script>
   <link rel="stylesheet" href="/assets/site.css">
+  <style>
+    @media(min-width:741px) and (max-width:1100px) {
+      .masthead .mast-inner {gap:2vw}
+      .masthead nav {gap:1.55vw;font-size:clamp(14px,1.65vw,16px)}
+      .masthead .search-trigger span {display:none}
+      .masthead .search-trigger {width:36px;padding:0;justify-content:center}
+    }
+    @media(max-width:740px) {
+      .masthead nav {font-size:clamp(14px,3.8vw,16px);overflow-x:auto;column-gap:6px}
+    }
+  </style>
   {% if page.tool_id %}<link rel="stylesheet" href="/assets/{{ page.tool_css | default: page.tool_id }}.css">{% endif %}
   <script type="module" src="/assets/site.js"></script>
   {% if page.tool_id %}<script type="module" src="/assets/{{ page.tool_id }}.js"></script>{% endif %}
@@ -36,6 +47,7 @@
         <a href="/" {% if page.section == 'home' %}aria-current="page"{% endif %}>首页</a>
         <a href="/archive/" {% if page.section == 'archive' %}aria-current="page"{% endif %}>文章</a>
         <a href="/tools/" {% if page.section == 'tools' %}aria-current="page"{% endif %}>工具箱</a>
+        <a href="/finfirst/">首创观察</a>
         <a href="/projects/" {% if page.section == 'projects' %}aria-current="page"{% endif %}>项目</a>
         <a href="/about/" {% if page.section == 'about' %}aria-current="page"{% endif %}>关于</a>
       </nav>
@@ -64,6 +76,7 @@
     <div class="results"></div>
   </dialog>
   <template id="directory">
+    <a href="/finfirst/" data-type="工具" data-terms="金融 财政 经济 全国首创 试点 日报 周报">首创观察</a>
     {% for tool in site.data.tools %}<a href="/tools/{{ tool.id }}/" data-type="工具" data-terms="{{ tool.keywords }} {{ tool.short }}">{{ tool.title }}</a>{% endfor %}
     {% for project in site.data.projects %}<a href="/projects/#{{ project.repo }}" data-type="项目" data-terms="{{ project.tech }} {{ project.about }}">{{ project.name }}</a>{% endfor %}
     {% for post in site.posts %}<a href="{{ post.url }}" data-path="{{ post.path | escape }}" data-type="{% if post.sample %}示例{% else %}文章{% endif %}" data-terms="{{ post.topic | escape }} {{ post.description | escape }}">{{ post.title | escape }}</a>{% endfor %}
