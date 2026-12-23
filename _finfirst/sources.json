@@ -1,0 +1,276 @@
+[
+  {
+    "name": "财政部",
+    "category": "中央机构",
+    "domains": [
+      "mof.gov.cn"
+    ],
+    "indexes": [
+      "https://www.mof.gov.cn/zhengwuxinxi/xinwenlianbo/"
+    ]
+  },
+  {
+    "name": "中国人民银行",
+    "category": "中央机构",
+    "domains": [
+      "pbc.gov.cn"
+    ]
+  },
+  {
+    "name": "金融监管总局",
+    "category": "中央机构",
+    "domains": [
+      "nfra.gov.cn"
+    ]
+  },
+  {
+    "name": "证监会",
+    "category": "中央机构",
+    "domains": [
+      "csrc.gov.cn"
+    ]
+  },
+  {
+    "name": "国家发展改革委",
+    "category": "中央机构",
+    "domains": [
+      "ndrc.gov.cn"
+    ]
+  },
+  {
+    "name": "中国政府网",
+    "category": "中央机构",
+    "domains": [
+      "gov.cn"
+    ],
+    "exact_hosts": [
+      "www.gov.cn",
+      "gov.cn"
+    ]
+  },
+  {
+    "name": "上海政府金融部门",
+    "category": "地方政府",
+    "domains": [
+      "sh.gov.cn",
+      "shhk.gov.cn"
+    ],
+    "indexes": [
+      "https://jrj.sh.gov.cn/ZXYW178/index.html"
+    ]
+  },
+  {
+    "name": "北京政府",
+    "category": "地方政府",
+    "domains": [
+      "beijing.gov.cn"
+    ]
+  },
+  {
+    "name": "广东政府",
+    "category": "地方政府",
+    "domains": [
+      "gd.gov.cn"
+    ]
+  },
+  {
+    "name": "浙江政府",
+    "category": "地方政府",
+    "domains": [
+      "zj.gov.cn"
+    ]
+  },
+  {
+    "name": "江苏政府",
+    "category": "地方政府",
+    "domains": [
+      "jiangsu.gov.cn"
+    ]
+  },
+  {
+    "name": "湖北政府",
+    "category": "地方政府",
+    "domains": [
+      "hubei.gov.cn",
+      "wuhan.gov.cn"
+    ]
+  },
+  {
+    "name": "山东政府",
+    "category": "地方政府",
+    "domains": [
+      "shandong.gov.cn"
+    ]
+  },
+  {
+    "name": "四川政府",
+    "category": "地方政府",
+    "domains": [
+      "sc.gov.cn"
+    ]
+  },
+  {
+    "name": "中国银行",
+    "category": "金融机构",
+    "domains": [
+      "boc.cn"
+    ]
+  },
+  {
+    "name": "工商银行",
+    "category": "金融机构",
+    "domains": [
+      "icbc.com.cn"
+    ]
+  },
+  {
+    "name": "建设银行",
+    "category": "金融机构",
+    "domains": [
+      "ccb.com"
+    ]
+  },
+  {
+    "name": "农业银行",
+    "category": "金融机构",
+    "domains": [
+      "abchina.com"
+    ]
+  },
+  {
+    "name": "兴业银行",
+    "category": "金融机构",
+    "domains": [
+      "cib.com.cn"
+    ]
+  },
+  {
+    "name": "招商银行",
+    "category": "金融机构",
+    "domains": [
+      "cmbchina.com"
+    ]
+  },
+  {
+    "name": "中国人保",
+    "category": "金融机构",
+    "domains": [
+      "picc.com.cn",
+      "picc.com"
+    ]
+  },
+  {
+    "name": "中国新闻网",
+    "category": "财经媒体",
+    "domains": [
+      "chinanews.com.cn",
+      "chinanews.com"
+    ],
+    "feeds": [
+      "https://www.chinanews.com.cn/rss/finance.xml",
+      "https://www.chinanews.com.cn/rss/scroll-news.xml"
+    ]
+  },
+  {
+    "name": "证券时报",
+    "category": "财经媒体",
+    "domains": [
+      "stcn.com"
+    ],
+    "indexes": [
+      "https://www.stcn.com/"
+    ]
+  },
+  {
+    "name": "上海证券报 · 中国证券网",
+    "category": "财经媒体",
+    "domains": [
+      "cnstock.com"
+    ]
+  },
+  {
+    "name": "第一财经",
+    "category": "财经媒体",
+    "domains": [
+      "yicai.com"
+    ]
+  },
+  {
+    "name": "21世纪经济报道",
+    "category": "财经媒体",
+    "domains": [
+      "21jingji.com",
+      "21jingji.com.cn"
+    ]
+  },
+  {
+    "name": "东方财富",
+    "category": "财经媒体",
+    "domains": [
+      "eastmoney.com"
+    ]
+  },
+  {
+    "name": "财联社",
+    "category": "财经媒体",
+    "domains": [
+      "cls.cn"
+    ]
+  },
+  {
+    "name": "中国银行业协会",
+    "category": "行业协会",
+    "domains": [
+      "china-cba.net"
+    ]
+  },
+  {
+    "name": "中国证券投资基金业协会",
+    "category": "行业协会",
+    "domains": [
+      "amac.org.cn"
+    ]
+  },
+  {
+    "name": "中国保险行业协会",
+    "category": "行业协会",
+    "domains": [
+      "iachina.cn"
+    ]
+  },
+  {
+    "name": "中国证券业协会",
+    "category": "行业协会",
+    "domains": [
+      "sac.net.cn"
+    ]
+  },
+  {
+    "name": "格隆汇",
+    "category": "财经媒体",
+    "domains": [
+      "gelonghui.com"
+    ]
+  },
+  {
+    "name": "济南金融办",
+    "category": "地方政府",
+    "domains": [
+      "jnjrb.gov.cn"
+    ]
+  },
+  {
+    "name": "北京日报",
+    "category": "财经媒体",
+    "domains": [
+      "bjd.com.cn"
+    ]
+  },
+  {
+    "name": "青岛新闻网",
+    "category": "财经媒体",
+    "domains": [
+      "qingdaonews.com"
+    ]
+  }
+]

@@ -1,0 +1,136 @@
+{
+  "schema_version": 2,
+  "rows": [
+    [
+      "金融",
+      "全国首个（报道口径）",
+      "2026-12-23",
+      "湾区特殊资产投资基金启动，首期预期超过20亿元",
+      "据格隆汇转引广州日报，湾区国际重组中心、中国东方资产与广州越秀集团在广州共同发起该基金。报道预计首期超过20亿元，尚非实际到账金额。",
+      "核对基金设立文件、认缴与实缴口径；首创范围以来源为准。",
+      "格隆汇 · 转引广州日报",
+      "https://www.gelonghui.com/live/2824685"
+    ],
+    [
+      "金融",
+      "试点首批（报道口径）",
+      "2026-12-23",
+      "问界宣布成为北京首批智能网联汽车保险试点车企",
+      "第一财经转述问界汽车官方公众号消息，问界宣布进入北京此次保险试点的首批车企范围；报道没有说明具体保单条款。",
+      "结合监管部门和行业协会试点名录，核对适用车型、承保范围及生效日期。",
+      "第一财经 · 转引问界汽车官微",
+      "https://www.yicai.com/brief/103502625.html"
+    ],
+    [
+      "金融",
+      "全国首单（特定工具机制）",
+      "2026-12-22",
+      "济南发布科兴制药央地协同增信科创债案例",
+      "济南新闻发布会上，科兴制药介绍此次债券为3.6亿元、5年期；该机制由中债增进提供全额担保、济南融资担保集团承担反担保。",
+      "关注该政策工具内央地各方风险分担与科技企业资质，而非将其等同于所有科创债的全国第一单。",
+      "济南市委金融办 · 新闻发布会实录",
+      "https://www.jnjrb.gov.cn/col/col92086/art/2026/art_bcd315f0c8041784b956294da0c6a72e.html"
+    ],
+    [
+      "金融",
+      "全国首单（报道口径）",
+      "2026-12-22",
+      "机构监护与养老服务信托联动探索两代人照护",
+      "北京日报报道，公证机构、专业监护机构和中国外贸信托协作，建立家庭照护延续及资产独立管理机制。信托公司管理财产，专业机构履行监护安排。",
+      "可研究监护、资金管理与监督职责的分工，个案首创称谓按报道口径列示。",
+      "北京日报 · 原创报道",
+      "https://xinwen.bjd.com.cn/content/s6b2a0d27e4b0e42f8f047537.html"
+    ],
+    [
+      "经济",
+      "试点",
+      "2026-12-18",
+      "青岛胶州进入国家绿色消费试点名单",
+      "观海新闻报道，胶州成为全国36个试点单位之一，重点探索绿色产品供应和消费激励，试点建设期为两年。",
+      "跟踪绿色农产品销售与废旧物资回收等环节的阶段性成效。",
+      "青岛日报社／观海新闻 · 青岛新闻网",
+      "https://www.qingdaonews.com/app/content/2026-12/18/content_23772970.htm"
+    ],
+    [
+      "金融",
+      "试点",
+      "2026-12-17",
+      "上海外汇管理部门发布货物贸易外汇资金结算试点说明",
+      "上海市政府金融部门转载中国人民银行上海总部的信息：试点支持特定国际分拨业态和符合条件的委托企业办理贸易外汇收支，符合条件的企业无需再经代理方中转资金。",
+      "可对照当地监管原文，核对主体准入、交易真实性审核及资金结算要求。",
+      "上海市委金融办 · 来源人民银行上海总部",
+      "https://jrj.sh.gov.cn/ZXYW178/20261217/6b057f3b3afa4ee6901f52e1b151073c.html"
+    ]
+  ],
+  "quality": {
+    "https://www.gelonghui.com/live/2824685": {
+      "link_status": "direct_verified",
+      "summary_status": "source_excerpt",
+      "checked_at": "2026-12-23",
+      "source_category": "财经媒体",
+      "evidence": "2026-12-23 公开快讯正文，可直达；据广州日报转引，未独立认定首创。",
+      "summary_style": "paraphrase",
+      "provenance": "public_article_web_review",
+      "summary_origin": "editorial"
+    },
+    "https://www.yicai.com/brief/103502625.html": {
+      "link_status": "direct_verified",
+      "summary_status": "source_excerpt",
+      "checked_at": "2026-12-23",
+      "source_category": "财经媒体",
+      "evidence": "2026-12-23 09:32 公开快讯正文；企业公告经第一财经转述，原始官微未核。",
+      "summary_style": "paraphrase",
+      "provenance": "public_article_web_review",
+      "summary_origin": "editorial"
+    },
+    "https://www.jnjrb.gov.cn/col/col92086/art/2026/art_bcd315f0c8041784b956294da0c6a72e.html": {
+      "link_status": "direct_verified",
+      "summary_status": "source_excerpt",
+      "checked_at": "2026-12-23",
+      "source_category": "地方政府",
+      "evidence": "2026-12-22 发布会实录，企业与金融部门发言；原始政府信息。",
+      "summary_style": "paraphrase",
+      "provenance": "public_article_web_review",
+      "summary_origin": "editorial"
+    },
+    "https://xinwen.bjd.com.cn/content/s6b2a0d27e4b0e42f8f047537.html": {
+      "link_status": "direct_verified",
+      "summary_status": "source_excerpt",
+      "checked_at": "2026-12-23",
+      "source_category": "财经媒体",
+      "evidence": "2026-12-22 北京日报原创采访正文；摘要不纳入姓名、健康详情或家庭资产信息。",
+      "summary_style": "paraphrase",
+      "provenance": "public_article_web_review",
+      "summary_origin": "editorial"
+    },
+    "https://www.qingdaonews.com/app/content/2026-12/18/content_23772970.htm": {
+      "link_status": "direct_verified",
+      "summary_status": "source_excerpt",
+      "checked_at": "2026-12-23",
+      "source_category": "财经媒体",
+      "evidence": "2026-12-18 22:26 原创记者稿，公开全文；试点名单由商务部发布。",
+      "summary_style": "paraphrase",
+      "provenance": "public_article_web_review",
+      "summary_origin": "editorial"
+    },
+    "https://jrj.sh.gov.cn/ZXYW178/20261217/6b057f3b3afa4ee6901f52e1b151073c.html": {
+      "link_status": "direct_verified",
+      "summary_status": "source_excerpt",
+      "checked_at": "2026-12-23",
+      "source_category": "地方政府",
+      "evidence": "2026-12-17 官方转载政策解读；与12月22日中行具体首单是相关而非同一条事件。",
+      "summary_style": "paraphrase",
+      "provenance": "public_article_web_review",
+      "summary_origin": "editorial"
+    }
+  },
+  "alias_patterns": {
+    "https://www.gelonghui.com/live/2824685": "湾区特殊资产投资基金.*启动",
+    "https://www.yicai.com/brief/103502625.html": "问界.*北京.*首批.*(?:保险|险).*试点|问界.*北京.*试点.*(?:保险|险)",
+    "https://www.jnjrb.gov.cn/col/col92086/art/2026/art_bcd315f0c8041784b956294da0c6a72e.html": "科兴制药.*(?:科创债|科技创新债券)|(?:科创债|科技创新债券).*科兴制药",
+    "https://xinwen.bjd.com.cn/content/s6b2a0d27e4b0e42f8f047537.html": "老残一体.*监护信托|监护信托.*老残一体",
+    "https://www.qingdaonews.com/app/content/2026-12/18/content_23772970.htm": "胶州.*绿色消费试点|绿色消费试点.*胶州",
+    "https://jrj.sh.gov.cn/ZXYW178/20261217/6b057f3b3afa4ee6901f52e1b151073c.html": "上海.*贸易外汇资金结算试点.*(?:支持|助力)|国家外汇管理局上海市分局支持更加灵活"
+  },
+  "alias_date_window_days": 5
+}
