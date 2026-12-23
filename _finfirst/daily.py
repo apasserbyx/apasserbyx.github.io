@@ -130,9 +130,19 @@ def automatic_details(feed,details,day):
         # Require an actual source-bound timestamp, never checked/updated time.
         t=local_timestamp(item.get('first_detail_at'))
         if not t or t.date().isoformat()!=day or (snapshot_time and t>snapshot_time):continue
-        q=qs.get(url,{})
-        row=byurl.get(url);rp=reports.get(url,{})
-        if (row is None and not rp) or rp.get('is_alias') or q.get('link_status')=='aggregator':continue
+        index_url=url
+        if url not in byurl and url not in reports:
+            old=item.get('indexed_url'); rec=byurl.get(old)
+            if not rec or qs.get(old,{}).get('link_status')!='aggregator':continue
+            from source_catalog import by_alias
+            from collect import SOURCE_REGISTRY
+            from resolve_sources import same_title
+            src=source_for(url)
+            if not src or by_alias(rec[6],SOURCE_REGISTRY)!=src or not same_title(rec[3],item.get('title',''),src):continue
+            index_url=old
+        q=qs.get(index_url,{})
+        row=byurl.get(index_url);rp=reports.get(index_url,{})
+        if (row is None and not rp) or rp.get('is_alias') or (q.get('link_status')=='aggregator' and index_url==url):continue
         # The automatic detail fetch is independent of historical feed quality.
         # It must itself prove a directly readable article at the same allowed
         # publisher, including historical first/last success and linked excerpts.
@@ -161,7 +171,7 @@ def automatic_details(feed,details,day):
         title=item.get('title') or rp.get('title') or (row[3] if row else '')
         source=item.get('source') or rp.get('source') or (row[6] if row else '')
         if not isinstance(title,str) or not title.strip() or not isinstance(source,str):continue
-        entry=dict(url=url,title=title,source=source,status=item['status'],first_detail_at=t.isoformat(),
+        entry=dict(url=index_url,source_url=url,title=title,source=source,status=item['status'],first_detail_at=t.isoformat(),
                    document_group_id=groupids.get(url),independent_evidence=False)
         old=found.get(url)
         if old is None or entry['first_detail_at']<old['first_detail_at']:found[url]=entry

@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="首创观察，经济金融与财政改革的首创、试点案例索引。">
 <title>首创观察 · 经济金融创新案例库</title>
-<link rel="stylesheet" href="./style.css?v=details-1">
-<script defer src="./seed.js?v=details-1"></script>
-<script defer src="./app.js?v=details-1"></script>
+<link rel="stylesheet" href="./style.css?v=coverage-1">
+<script defer src="./seed.js?v=coverage-1"></script>
+<script defer src="./app.js?v=coverage-1"></script>
 </head>
 <body>
 <a class="skip" href="#library">跳到案例库</a>
@@ -16,7 +16,7 @@
    <a class="brand" href="/finfirst/"><span class="brand-mark" aria-hidden="true">Ｆ</span><span>首创观察<span class="brand-sub">FINFIRST / 创新情报</span></span></a>
    <a class="home" href="/">漫游实验室 <span aria-hidden="true">↗</span></a>
  </div>
- <nav class="nav wrap" aria-label="首创观察导航"><a href="#today">今日动态</a><a href="/finfirst/reports/">日报</a><a href="#auto-detail">自动详解</a><a href="#library">案例库</a><a href="#topics">专题</a><a href="#overview">数据概览</a><button id="favorites-nav" title="查看全部日期收藏">我的收藏 <span id="favorite-count">0</span></button></nav>
+ <nav class="nav wrap" aria-label="首创观察导航"><a href="#today">今日动态</a><a href="/finfirst/reports/">日报</a><a href="#auto-detail">自动详解</a><a href="#coverage">原文覆盖</a><a href="#library">案例库</a><a href="#topics">专题</a><a href="#overview">数据概览</a><button id="favorites-nav" title="查看全部日期收藏">我的收藏 <span id="favorite-count">0</span></button></nav>
 </header>
 <main class="wrap">
 <section class="hero" id="today" aria-labelledby="title">
@@ -29,7 +29,22 @@
  <div><span>案例与线索</span><strong id="all-count">–</strong><small id="verified-count">人工精选与待核线索</small></div>
  <div><span>索引来源名称</span><strong id="source-count">–</strong><small>按展示数据去重</small></div>
 </section>
-<div class="dashboard">
+<section class="coverage-board" id="coverage" aria-labelledby="coverage-title">
+ <div class="coverage-heading"><div><p class="eyebrow dark">SOURCE COVERAGE</p><h2 id="coverage-title">原文覆盖 · 真实对照</h2></div><span id="coverage-status" class="coverage-status" role="status">正在读取覆盖记录…</span></div>
+ <p class="note">以固定基线 92 条报道做对照；新发现的滚动索引另计。同报道发布方链接核验、HTTP 成功和实际读取到有定位依据的正文信息是不同指标，不能相互替代。</p>
+ <div class="coverage-metrics" aria-label="固定基线原文覆盖">
+  <div><span>基线可尝试</span><strong>15 / 92</strong><small>起始可尝试（约16.3%），不等于已读</small></div>
+  <div><span>当前可尝试</span><strong id="coverage-eligible">未知</strong><small id="coverage-target">目标25（计划值，不是已核数量）</small></div>
+  <div><span>实际成功读取</span><strong id="coverage-readable">未知</strong><small>确实读取公开正文，非HTTP成功</small></div>
+  <div><span>待尝试／处理</span><strong id="coverage-queued">未知</strong><small>按固定基线对照</small></div>
+ </div>
+ <div class="coverage-split">
+  <div><h3>固定基线 · 最近一轮</h3><p class="note" id="coverage-run">未取得本轮记录。</p><div id="coverage-reasons" class="coverage-reasons"></div></div>
+  <div><h3>滚动全库 · 独立统计</h3><p class="note" id="coverage-rolling">尚无滚动索引覆盖记录。</p><p class="note" id="coverage-link-run">同报道发布方链接核验与正文读取分别记录。</p></div>
+ </div>
+ <details class="coverage-detail"><summary>查看固定基线逐条原因与原文入口</summary><div id="coverage-records"></div></details>
+ <p class="note">覆盖统计不改变原报道的日期或收藏地址；核验成功的发布方入口可在每条卡片打开，旧聚合入口仍保留。</p>
+</section><div class="dashboard">
  <section class="library" id="library">
   <div class="section-head"><div><p class="eyebrow dark">CASE LIBRARY</p><h2>创新案例库</h2></div><button class="primary" id="download">导出 CSV <span aria-hidden="true">↓</span></button></div>
   <div class="filter-panel">

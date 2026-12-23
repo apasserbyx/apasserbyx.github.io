@@ -1,8 +1,8 @@
 'use strict';
 (() => {
  const $=id=>document.getElementById(id), rows=[], seen=new Set();
- if(!$('date-picker')||!$('content-type')||!$('verified-toggle')||!$('health-overview')||!$('basis-discovery')||!$('event-panel')||!$('report-detail-panel')||!$('detail-index-status')){if($('sync'))$('sync').textContent='页面缓存版本不一致，请刷新页面后再查看。';return;}
- let view='all', limit=18, current=[], availableFeed=null, stars=new Set(), dateMode='today', selectedDate='', previousQuality='', dateBasis='publication', selectedEvent='', initialEventOpened=false, detailPayload=null, detailRecords=new Map(), detailState='loading', detailOrigin='', selectedReport='', initialReportOpened=false;
+ if(!$('date-picker')||!$('content-type')||!$('verified-toggle')||!$('health-overview')||!$('basis-discovery')||!$('event-panel')||!$('report-detail-panel')||!$('detail-index-status')||!$('coverage-status')){if($('sync'))$('sync').textContent='页面缓存版本不一致，请刷新页面后再查看。';return;}
+ let view='all', limit=18, current=[], availableFeed=null, stars=new Set(), dateMode='today', selectedDate='', previousQuality='', dateBasis='publication', selectedEvent='', initialEventOpened=false, detailPayload=null, detailRecords=new Map(), detailState='loading', detailOrigin='', selectedReport='', initialReportOpened=false, coverageState='loading', coveragePayload=null, coverageMetrics=null, coverageRecords=new Map(), coverageOrigin='', coverageMetricsState='loading', coverageMetricsOrigin='';
  try {const old=JSON.parse(localStorage.getItem('stars')||'[]'); if(Array.isArray(old)) stars=new Set(old.filter(v=>typeof v==='string'));} catch {}
  const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
  const normalize=s=>String(s??'').replace(/[\s\u3000]+/g,'').toLowerCase();
@@ -135,6 +135,7 @@
   if(typeof r.info.policy_evidence==='string'&&r.info.policy_evidence)evidence.append(el('p','政策分类依据：'+r.info.policy_evidence));
   evidence.append(el('p','说明：来源的首创口径未经独立认定。'));
   card.append(evidence);
+  const coverage=coverageFor(r.href);if(coverage)card.append(renderPublisherCoverage(coverage,r));
   const detail=detailFor(r.href);
   card.append(renderAutoDetail(detail,r.href));
   if(!inReportPanel){const dlink=el('a','打开该案例详解 ↗','detail-open');dlink.href=reportHref(r.href);dlink.addEventListener('click',ev=>{if(ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.altKey)return;ev.preventDefault();openReport(r.href);});actions.append(dlink);}
@@ -143,10 +144,10 @@
   card.append(actions);return card;
  }
  function render(){
-  buildPicks();buildTopics();renderEventPanel();renderReportPanel();renderDetailIndex();
+  buildPicks();buildTopics();renderEventPanel();renderReportPanel();renderDetailIndex();renderCoverage();
   current=rows.filter(r=>matches(r)).sort((a,b)=>($('sort').value==='curated'?Number(b.curated)-Number(a.curated):0)||(basisDate(b)||'').localeCompare(basisDate(a)||'')||b.date.localeCompare(a.date)||Number(b.curated)-Number(a.curated));
   $('count').textContent=dateText()+' · 共 '+current.length+' 条'+(current.length>limit?' · 已显示 '+limit+' 条':'')+'（按报道条目计数，非事件数）';
-  $('list').replaceChildren(...current.slice(0,limit).map(caseCard));
+  $('list').replaceChildren(...current.slice(0,limit).map(r=>caseCard(r)));
   if(!current.length){const box=el('div',singleMode()?'暂无 '+selectedDate+' '+(dateBasis==='discovered'?'首次收录':'已确认发布')+'且匹配当前筛选的内容。不会自动回填旧日线索。':'暂无匹配案例。','empty');box.append(el('br'),button('清除筛选',()=>{resetFilters();setView('all');}));if(dateMode!=='all')box.append(button('查看全部日期',()=>{resetFilters(true);setView('all');}));$('list').append(box);}
   $('download').disabled=!current.length;$('load-more').hidden=current.length<=limit;showCounts();updateQualityBoard();
  }
@@ -313,7 +314,7 @@
  }
  function reportHref(url){const link=new URL(location.pathname,location.href);link.searchParams.set('report',url);link.hash='report-detail-panel';return link.href;}
  function canonicalReportURL(url){const map=availableFeed?.aliases||{}, direct=safeURL(url);if(!direct)return null;return Object.prototype.hasOwnProperty.call(map,url)?safeURL(map[url])||direct:direct;}
- function detailFor(url){return detailRecords.get(safeURL(url))||detailRecords.get(canonicalReportURL(url))||null;}
+ function detailFor(url){const c=coverageFor(url), verified=c?.status==='verified'&&!isAggregate(c.source_url)?safeURL(c.source_url):null;return detailRecords.get(safeURL(url))||detailRecords.get(canonicalReportURL(url))||detailRecords.get(verified)||null;}
  function detailSections(record){
    if(!record||!['ready','partial'].includes(record.status)||!safeURL(record.source_url)||!Array.isArray(record.sections))return [];
    return record.sections.filter(s=>s&&typeof s.label==='string'&&s.label.trim()&&typeof s.text==='string'&&s.text.trim()&&typeof s.locator==='string'&&s.locator.trim()).slice(0,20);
@@ -362,7 +363,8 @@
    const panel=$('report-detail-panel');panel.replaceChildren();panel.hidden=!selectedReport;if(!selectedReport)return;
    const close=button('关闭单篇详解',()=>{selectedReport='';updateURL();renderReportPanel();});
    const record=detailFor(selectedReport), canonical=canonicalReportURL(selectedReport);
-   const row=rows.find(r=>r.href===canonical||r.href===selectedReport);
+   const indexed=indexedURLForDetail(selectedReport,record);
+   const row=rows.find(r=>r.href===canonical||r.href===selectedReport)||rows.find(r=>r.href===indexed);
    const details=el('p','单篇案例详情不受当前日期筛选限制。历史记录不计入今日发布或新发现。','note');
    panel.append(el('p','单篇来源 · 当前自动详解','eyebrow dark'),details);
    if(row){const card=caseCard(row,true);const auto=card.querySelector?.('.auto-explainer');if(auto)auto.open=true;panel.append(card);}
@@ -387,7 +389,8 @@
    message.textContent='已有 '+usable.length+' 条可读自动详解（跨日期，非今日新增）'+failures+'；索引生成：'+knownTime(detailPayload?.generated_at)+(detailOrigin==='cached'?'（站点备份）':'')+(docGroups?'；不同官方入口匹配到同一文号 '+docGroups.length+' 组（非独立印证）':'；官网同一文号匹配状态未记录。');
    for(const [url,r] of usable.slice(0,6)){
     const title=r.title||rows.find(row=>row.href===url)?.title||'公开来源详解', a=el('a',title,'detail-index-card');
-    a.href=reportHref(url);a.addEventListener('click',ev=>{if(ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.altKey)return;ev.preventDefault();openReport(url);});
+    const indexed=indexedURLForDetail(url,r)||url;
+    a.href=reportHref(indexed);a.addEventListener('click',ev=>{if(ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.altKey)return;ev.preventDefault();openReport(indexed);});
     a.append(el('small',detailSections(r).length+' 项原文信息 · '+(r.status==='partial'?'部分资料':'可读资料')+' · '+(r.source||'来源见原文')));box.append(a);
    }
    if(!usable.length)box.append(el('p','目前无满足“原文有段落依据”的详情；未知不补写。','note'));
@@ -403,6 +406,102 @@
   const production=location.hostname==='apasserbyx.github.io'&&location.pathname==='/finfirst/';
   if(production){try{applyDetails(await req('https://raw.githubusercontent.com/apasserbyx/apasserbyx.github.io/main/finfirst/details.json'),'raw');return;}catch{}}
   try{applyDetails(await req('./details.json'),production?'cached':'local');}catch{detailState='failed';render();}
+ }
+ function coverageFor(url){const u=safeURL(url);return u?coverageRecords.get(u)||coverageRecords.get(canonicalReportURL(url))||null:null;}
+ function indexedURLForDetail(url,record){
+    const source=safeURL(record?.source_url)||safeURL(url), indexed=safeURL(record?.indexed_url);
+    if(!source||isAggregate(source))return null;
+    const matches=c=>c?.status==='verified'&&safeURL(c.source_url)===source;
+    if(indexed&&matches(coverageFor(indexed)))return indexed;
+    for(const [old,c] of coverageRecords.entries())if(matches(c))return old;
+    return null;
+ }
+ function coverageStatus(s){return ({verified:'同报道发布方入口已核',not_found:'未找到发布方原文',ambiguous:'候选不明确',unavailable:'来源暂不可读取',unsupported:'来源暂不支持',robots_unavailable:'网站抓取规则暂不可读（未尝试正文）',robots_denied:'站点明确禁止抓取（不绕过）',restricted:'受限页面（不绕过）',not_checked:'未尝试',queued:'排队待查',failed:'本轮技术失败',partial:'部分来源失败',success:'本轮处理完成',ok:'本轮处理完成',idle:'本轮未检查',disabled:'暂未启用',error:'本轮处理失败'})[s]||'核验状态未知';}
+ function coverageReason(s){return ({ready:'已读且可定位',partial:'已读（部分）',readable:'有可定位正文',eligible:'可尝试',queued:'排队待查',unsupported:'来源不支持',no_direct:'缺少已核原文入口',no_direct_link:'缺少已核原文入口',not_supported:'来源不支持',title_mismatch:'标题不匹配',body_too_short:'正文过短',body_subject_mismatch:'正文主体不匹配',technical_error:'技术错误',restricted:'受限页面（不绕过）',robots_unavailable:'网站抓取规则暂不可读（未尝试正文）',robots_denied:'站点明确禁止抓取（不绕过）',no_candidate:'无候选',date_mismatch:'发布日期不符',publication_date_unknown:'发布日期未确认',insufficient_detail:'正文信息不足',pending_check:'待核查',duplicate_target:'目标重复',not_found:'未找到同报道',ambiguous:'候选不明确',unavailable:'来源暂不可读',no_detail:'正文待提取',insufficient:'正文不足',failed:'技术失败',unknown:'原因未知',not_checked:'未检查',verified:'发布方链接已核',http_success:'HTTP成功（不等于正文）'})[s]||String(s??'未知');}
+ function coverageForRowTitle(url){return rows.find(r=>r.href===safeURL(url))?.title||'';}
+ function renderPublisherCoverage(c,r){
+   const box=el('div',null,'publisher-coverage'), verified=c.status==='verified'&&safeURL(c.source_url)&&!isAggregate(c.source_url);
+   box.append(el('p','原文寻址：'+coverageStatus(c.status),'meta'));
+   if(verified){const a=el('a','打开已核发布方原文 ↗');a.href=safeURL(c.source_url);a.target='_blank';a.rel='noopener noreferrer';box.append(a);box.append(el('p','旧报道或聚合入口、收藏ID仍保留。此处核验的是同报道入口，不代表已成功提取正文。','meta'));
+     if(validDate(c.publication_date))box.append(el('p','发布方页面日期：'+c.publication_date+(typeof c.date_evidence==='string'&&c.date_evidence?' · '+c.date_evidence:'')+'（原日期筛选口径仍按索引确认日期）','meta'));
+   }else box.append(el('p','暂无已核发布方入口；保留原链接，不据标题或短句认定正文。','meta'));
+   if(typeof c.last_attempt_at==='string'&&c.last_attempt_at)box.append(el('p','最近查找：'+c.last_attempt_at,'meta'));
+   if(typeof c.evidence==='string'&&c.evidence)box.append(el('p','链接核对依据：'+c.evidence,'meta'));
+   return box;
+ }
+ function runCount(obj,key){return obj?.run_known===false||coverageMetrics?.run_known===false?'未知':knownCount(obj?.[key]);}
+ function resolverRunCount(obj,key){return obj?.run_known===false?'未知':knownCount(obj?.[key]);}
+ function fixedRatio(n,total=92){return Number.isInteger(n)&&n>=0&&n<=total?String(n)+' / '+String(total):'未知 / '+total;}
+ function coverageLinkRun(){
+   const s=coveragePayload?.stats;if(!s||typeof s!=='object')return '同报道发布方入口核验：无本轮统计；不把找到链接当成读完正文。';
+   return '同报道发布方入口核验（不等于正文读取）：当前可候选 '+knownCount(s.eligible)+'；本轮尝试 '+resolverRunCount(s,'attempted')+'、已核 '+resolverRunCount(s,'verified')+'、本轮新增已核 '+resolverRunCount(s,'new_verified')+'。未找到 '+knownCount(s.not_found)+'、候选不明 '+knownCount(s.ambiguous)+'、不可读取 '+knownCount(s.unavailable)+'；状态 '+coverageStatus(s.status)+'。';
+ }
+ function baselineItems(metrics){const r=metrics?.records?.baseline;return Array.isArray(r)?r:r&&typeof r==='object'?Object.values(r):[];}
+ function renderCoverageRecords(metrics){
+   const parent=$('coverage-records');parent.replaceChildren();
+   const items=baselineItems(metrics);
+   if(!items.length){parent.append(el('p','固定基线逐条记录未取得或未生成。','note'));return;}
+   for(const item of items){
+    if(!item||typeof item!=='object')continue;
+    const original=safeURL(item.url||item.original_url||item.key), c=coverageFor(original), box=el('div',null,'coverage-record');
+    box.append(el('h4',item.title||c?.title||coverageForRowTitle(original)||'基线索引条目'));
+    const causes=Array.isArray(item.reasons)?item.reasons.map(coverageReason).join('、'):coverageReason(item.reason||item.status);
+    box.append(el('p','状态／原因：'+causes+(item.latest_reason?' · 最近原因：'+coverageReason(item.latest_reason):'')));
+    if(typeof item.readable_ever==='boolean')box.append(el('p','曾成功读取真实正文：'+(item.readable_ever?'是':'否或尚未记录')+'；本轮实际读取：'+(item.run_known!==false&&metrics?.run_known!==false&&metrics?.baseline?.run_known!==false&&typeof item.readable_this_run==='boolean'?(item.readable_this_run?'是':'未记录成功'):'未知')));
+    const resolved=c?.status==='verified'?safeURL(c.source_url):null;
+    const source=resolved||safeURL(item.direct_url||item.publisher_url||item.verified_source_url||item.source_url);
+    if(item.current_direct===true)box.append(el('p','已有发布者链接（不等于已核正文）'));
+    const linkVerified=!!resolved||item.link_verified===true||item.link_status==='verified'||item.link_status==='direct_verified'||item.publisher_verified===true||(item.original_link_status==='direct_verified'&&source===original);
+    if(source&&!isAggregate(source)&&linkVerified){
+      const a=el('a','已核发布方入口 ↗');a.href=source;a.rel='noopener noreferrer';a.target='_blank';box.append(a);
+    }
+    if(original){const old=el('a','原始索引链接 ↗');old.href=original;old.target='_blank';old.rel='noopener noreferrer';box.append(old);const detail=el('a','单篇详情 ↗');detail.href=reportHref(original);box.append(detail);}
+    parent.append(box);
+   }
+ }
+ function renderCoverage(){
+   $('coverage-target').textContent='目标25 / 92（约27.2%，计划值，不是已核数量）';
+   const metrics=coverageMetrics, b=metrics?.baseline, r=metrics?.rolling, s=coveragePayload?.stats;
+   const fixed=!!(b&&b.total===92), title=$('coverage-status');
+   if(coverageState==='loading'||coverageMetricsState==='loading')title.textContent='正在读取覆盖及正文指标…';
+   else if(!fixed)title.textContent=(coverageMetricsState==='failed'?'固定基线指标读取失败；不是0条。':'固定基线统计未取得或口径不匹配。')+(coverageState==='failed'?' 发布方链接记录读取失败。':'');
+   else title.textContent='固定基线对照已加载'+(coverageMetricsOrigin==='cached'?'（站点备份）':'')+' · '+(coverageState==='failed'?'发布方入口核验记录加载失败':coverageStatus(s?.status))+' · 指标生成 '+knownTime(metrics.generated_at||metrics.as_of||metrics.checked_at);
+   $('coverage-eligible').textContent=fixed?fixedRatio(b.eligible_now):'未知 / 92';
+   $('coverage-readable').textContent=fixed?fixedRatio(b.readable_ever):'未知 / 92';
+   $('coverage-queued').textContent=fixed?fixedRatio(b.queued):'未知 / 92';
+   $('coverage-run').textContent=fixed?'本轮尝试 '+runCount(b,'attempted_this_run')+' 条；本轮实际读取正文 '+runCount(b,'readable_this_run')+' 条；本轮可读结构化详情 '+runCount(b,'detail_readable_this_run')+' 条；本轮已观测 HTTP 成功 '+runCount(b,'http_success_this_run')+' 条（采样记录，不等于正文）；历史尝试 '+knownCount(b.attempted_ever)+' 条。':'未取得固定基线本轮记录，不能以0代替未知。';
+   const reasons=$('coverage-reasons');reasons.replaceChildren();
+   if(fixed&&b.reason_counts&&typeof b.reason_counts==='object'){for(const [reason,count] of Object.entries(b.reason_counts))reasons.append(el('span',coverageReason(reason)+'：'+knownCount(count)));}
+   else reasons.append(el('span','原因明细未知'));
+   $('coverage-rolling').textContent=r?'滚动库 '+knownCount(r.total)+' 条；已有发布者链接（不等于已核正文） '+knownCount(r.current_direct)+'、可尝试 '+knownCount(r.eligible_now)+'、历史实际成功读取 '+knownCount(r.readable_ever)+'、本轮读取 '+runCount(r,'readable_this_run')+'、有可读结构化详情 '+knownCount(r.detail_readable_ever)+'、排队 '+knownCount(r.queued)+'。此分母与固定92条不同。':'滚动库覆盖指标未取得；不可据固定基线推算。';
+   $('coverage-link-run').textContent=coverageLinkRun();
+   renderCoverageRecords(metrics);
+ }
+ async function loadCoverage(){
+   async function req(url){const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),6000);try{const response=await fetch(url,{cache:'no-store',signal:ctl.signal});if(!response.ok)throw new Error('HTTP');return await response.json();}finally{clearTimeout(timer);}}
+   const prod=location.hostname==='apasserbyx.github.io'&&location.pathname==='/finfirst/';
+   const apply=(data,source)=>{
+      if(!data||data.schema_version!==1||!data.records||typeof data.records!=='object')throw new Error('Coverage schema');
+      coveragePayload=data;coverageState='loaded';coverageOrigin=source;coverageRecords=new Map();
+      for(const [key,c] of Object.entries(data.records)){const url=safeURL(key);if(url&&c&&typeof c==='object')coverageRecords.set(url,c);}
+      if(data.metrics&&typeof data.metrics==='object')coverageMetrics=data.metrics;
+   };
+   async function fetchCoverage(){
+    let loaded=false;
+    if(prod){try{apply(await req('https://raw.githubusercontent.com/apasserbyx/apasserbyx.github.io/main/finfirst/coverage.json'),'raw');loaded=true;}catch{}}
+    if(!loaded){try{apply(await req('./coverage.json'),prod?'cached':'local');}catch{coverageState='failed';}}
+   }
+   async function fetchMetrics(){
+    const assign=(data,source)=>{
+     if(!data||data.schema_version!==1||!data.baseline||!data.rolling)throw new Error('Coverage metrics schema');
+     coverageMetrics=data;coverageMetricsState='loaded';coverageMetricsOrigin=source;
+    };
+    if(prod){try{assign(await req('https://raw.githubusercontent.com/apasserbyx/apasserbyx.github.io/main/finfirst/coverage_metrics.json'),'raw');return;}catch{}}
+    try{assign(await req('./coverage_metrics.json'),prod?'cached':'local');}catch{coverageMetricsState=coverageMetrics?'loaded':'failed';}
+   }
+   await Promise.all([fetchCoverage(),fetchMetrics()]);
+   if(coverageMetrics&&coverageMetricsState==='failed')coverageMetricsState='loaded';
+   render();
  }
  function applyFeed(f,origin){
    if(!f||!Array.isArray(f.rows))throw new Error('Invalid feed');
@@ -435,5 +534,5 @@
     $('sync').textContent='仅显示精选 · 索引未加载';$('sync-detail').textContent='自动索引暂不可用，请稍后重试；不会以标题生成假简介。';buildSidebar(null);render();
   }
  }
- buildSidebar(null);render();init();loadDetails();
+ buildSidebar(null);render();init();loadDetails();loadCoverage();
 })();

@@ -20,16 +20,24 @@ jobs:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
+      - name: Record this run's measurement window
+        run: echo "FINFIRST_RUN_STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"
       - name: Verify offline collector contracts
         run: python3 -m unittest discover -s _finfirst -p 'test*.py'
       - name: Collect public sources
         run: python3 _finfirst/collect.py
       - name: Verify event and discovery integrity before publishing
         run: python3 _finfirst/validate_events.py finfirst/feed.json
+      - name: Resolve exact articles from publisher-owned public channels
+        run: python3 _finfirst/resolve_sources.py --limit 10
       - name: Enrich a rotating batch from accessible original public sources
         run: python3 _finfirst/enrich.py
       - name: Verify automatic facts and source-attribution contracts
         run: python3 _finfirst/verify_details.py finfirst/details.json finfirst/feed.json
+      - name: Publish fixed-cohort and current-index reading coverage
+        run: |
+          python3 _finfirst/coverage_metrics.py
+          python3 _finfirst/verify_coverage.py
       - name: Build static daily briefs from the verified index
         run: python3 _finfirst/daily.py --feed finfirst/feed.json --output finfirst/reports --days 30
       - name: Validate static briefs, dates, counts and source links
@@ -37,13 +45,13 @@ jobs:
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- finfirst/feed.json finfirst/details.json
+          git add -- finfirst/feed.json finfirst/details.json finfirst/coverage.json finfirst/coverage_metrics.json
           if [ -f finfirst/reports/index.json ]; then
             git add -- finfirst/reports/index.json finfirst/reports/index.html
             git add -- ':(glob)finfirst/reports/????-??-??/index.html' ':(glob)finfirst/reports/????-??-??/data.json'
           fi
           git diff --cached --quiet && exit 0
-          git commit -m "Refresh FinFirst index, source details and dated briefs"
+          git commit -m "Refresh FinFirst public-source coverage, evidence and daily briefs"
           for attempt in 1 2 3; do
             git pull --rebase origin main
             git push && exit 0

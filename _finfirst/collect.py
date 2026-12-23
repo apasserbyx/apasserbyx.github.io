@@ -11,6 +11,9 @@ TZ = timezone(timedelta(hours=8))
 BASE = Path(__file__).resolve().parent
 FILE = BASE.parent / 'finfirst/feed.json'
 SOURCE_REGISTRY = json.loads((BASE / 'sources.json').read_text(encoding='utf8'))
+# Explicit regional publisher routes, with the same strict access/channel policy.
+REGIONAL_REGISTRY = json.loads((BASE/'regional_sources.json').read_text(encoding='utf8'))
+SOURCE_REGISTRY.extend(dict(src,catalogue_note=src.get('evidence','公开发布者栏目')) for src in REGIONAL_REGISTRY)
 CLAIMS = r'全国首创|全国首单|全国首笔|全国首例|全国首个|全国首批|全国率先|国内首个|国内首单|国内首例|国内首笔|全球首单|全球首个|全球首笔|创新试点|先行先试|填补空白|突破性改革|可复制推广经验|试点|首单|首笔|首例'
 TOPICS = '金融 财政 经济 银行 保险 债券 消费 融资 外贸 预算 资本市场 跨境支付 数字人民币 绿色金融'.split()
 MISSING = '暂无独立摘要 · 请核对原报道'
@@ -27,13 +30,8 @@ def host_of(s):
         return p.hostname.lower().rstrip('.')
     except ValueError:return ''
 def source_for(link):
-    h=host_of(link)
-    if not h:return None
-    for s in SOURCE_REGISTRY:
-        if 'exact_hosts' in s:
-            if h in s['exact_hosts']:return s
-            continue
-        if any(h==d or h.endswith('.'+d) for d in s['domains']):return s
+    from source_catalog import source_for_url
+    return source_for_url(url.urldefrag(link)[0] if isinstance(link,str) else '',SOURCE_REGISTRY)
 def link_status(link):
     h=host_of(link)
     return 'aggregator' if h in AGG_DOMAINS else ('publisher_unverified' if source_for(link) else 'unknown')
@@ -128,7 +126,8 @@ def jobs():
         for name in ('Google','Bing'):
             yield term+' ('+signal+')', name, None
     for s in SOURCE_REGISTRY:
-        yield '('+signal+') (金融 OR 财政 OR 经济) site:'+s['domains'][0], 'Google', s
+        if not s.get('catalogue_note'):
+            yield '('+signal+') (金融 OR 财政 OR 经济) site:'+s['domains'][0], 'Google', s
         for link in s.get('feeds',[]):
             yield link,'RSS',s
         for link in s.get('indexes',[]):
@@ -152,7 +151,11 @@ def read(job):
         link=('https://news.google.com/rss/search?hl=zh-CN&gl=CN&ceid=CN:zh-Hans&q='+q+'%20when%3A7d' if name=='Google' else 'https://www.bing.com/news/search?format=rss&setlang=zh-cn&mkt=zh-CN&q='+q)
     try:
         permit=(lambda x:source_for(x)==s) if name in ('RSS','INDEX') else (lambda x:host_of(x) in AGG_DOMAINS)
-        content,final,headers=get_public(link,permit)
+        fetch=get_public
+        if name in ('RSS','INDEX') and s.get('catalogue_note'):
+            from resolve_sources import check_new_public_access
+            fetch=check_new_public_access
+        content,final,headers=fetch(link,permit)
         if name=='INDEX':
             index=PublicIndex(final,s);index.feed(content.decode(headers.get_content_charset() or 'utf8',errors='replace'))
             if not index.candidates:raise ValueError('no dated article links parsed')
@@ -237,7 +240,13 @@ def enrich(r,q,now):
     src=source_for(r[7])
     if not src:return r,q
     try:
-        content,final,headers=get_public(r[7],lambda u:source_for(u)==src,timeout=14)
+        fetch=get_public
+        if src.get('catalogue_note'):
+            from resolve_sources import check_new_public_access
+            from source_catalog import source_for_url
+            if source_for_url(r[7],SOURCE_REGISTRY,article=True)!=src:return r,q
+            fetch=check_new_public_access
+        content,final,headers=fetch(r[7],lambda u:source_for(u)==src,timeout=14)
         if 'html' not in headers.get('Content-Type','').lower():return r,q
         charset=headers.get_content_charset() or 'utf-8'
         document=Article();document.feed(content.decode(charset,errors='replace'))

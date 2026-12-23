@@ -8,7 +8,8 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from html.parser import HTMLParser
 from difflib import SequenceMatcher
-from collect import BASE, TZ, source_for, host_of, get_public, clean
+from collect import BASE, TZ, source_for, host_of, get_public, clean, SOURCE_REGISTRY
+from source_catalog import source_for_url
 
 ROOT=BASE.parent
 DEFAULT_FEED=ROOT/'finfirst/feed.json'
@@ -42,7 +43,7 @@ def eligible_rows(feed):
         seen.add(u);meta=q.get(u,{})
         if host_of(u) in HOSTS_AGG or meta.get('link_status') not in ('direct_verified','publisher_unverified'):
             ineligible+=1;continue
-        src=source_for(u)
+        src=source_for_url(u,SOURCE_REGISTRY,article=True)
         if not src:unsupported+=1;continue
         # exact article URL; no arbitrary redirects to new hosts.
         eligible.append((r,meta,src))
@@ -187,9 +188,14 @@ def expected_titles(row,feed):
     group,source=reviewed_source_context(row)
     if source:result.append(source['title'])
     return result
-def fetch_article(row,q,src,feed):
+def fetch_article(row,q,src,feed,on_http=None):
     u=row[7]
-    content,final,headers=get_public(u,lambda candidate:source_for(candidate)==src,timeout=14)
+    fetch=get_public
+    if src.get('catalogue_note'):
+        from resolve_sources import check_new_public_access
+        fetch=check_new_public_access
+    content,final,headers=fetch(u,lambda candidate:source_for_url(candidate,SOURCE_REGISTRY,article=True)==src,timeout=14)
+    if on_http:on_http()  # An HTTP response is not a verified article or a readable body.
     # A redirect within the publisher is allowed only when the target matches
     # the expected headline. No PDF downloads, auth prompts or paywall routes.
     if 'html' not in headers.get('Content-Type','').lower():raise ValueError('not_html')
@@ -203,6 +209,10 @@ def fetch_article(row,q,src,feed):
     if expected_docs and actual_docs and expected_docs.isdisjoint(actual_docs):raise ValueError('title_not_matched')
     doc.verified_title=next((t for t in actuals if any(title_matches(title,t,verified) for title in expected)),None)
     if not doc.verified_title:raise ValueError('title_not_matched')
+    if q.get('resolution_origin'):
+        from resolve_sources import same_title
+        if not same_title(row[3],doc.verified_title,src) or (doc.h1 and len(norm(doc.h1))>=14 and not same_title(row[3],doc.h1,src)):
+            raise ValueError('title_not_matched')
     if WALL.search(' '.join(doc.parts[:25])):raise ValueError('restricted_page')
     if not doc.parts or not candidates_have_body(doc.parts):
         fallback=ScopedParagraphs();fallback.feed(body);fallback.flush()
@@ -255,8 +265,8 @@ def attempt(row,q,src,feed,old,now,extractor=None,clock=None):
     base.update(existing)
     base['last_attempt_at']=attempt_at
     try:
-        doc,final=fetch_article(row,q,src,feed)
-        base['last_read_at']=clock().isoformat()
+        doc,final=fetch_article(row,q,src,feed,on_http=lambda:base.update(last_http_success_at=clock().isoformat()))
+        base.update(last_read_at=clock().isoformat(),read_verified_final_url=final,body_chars=sum(len(norm(p)) for p in doc.parts),article_type='publisher_article')
         if extractor is None:
             from auto_detail import extract_detail
             extractor=extract_detail
@@ -289,17 +299,21 @@ def attempt(row,q,src,feed,old,now,extractor=None,clock=None):
     except Exception as failure:
         # Source response/exception bodies never copied into public JSON.
         known={'not_html','title_not_matched','access_or_error_page','restricted_page','no_public_body','bad_detail_result'}
-        code=str(failure) if type(failure) is ValueError and str(failure) in known else 'fetch_or_extract_failed'
+        from resolve_sources import failure_reason
+        code=str(failure) if type(failure) is ValueError and str(failure) in known else failure_reason(failure)
+        if code not in known|{'technical_error','restricted','robots_unavailable','robots_denied'}:code='technical_error'
         base.update(attempt_status='failed',consecutive_failures=int(existing.get('consecutive_failures',0) or 0)+1,last_error_code=code)
         return base
 
 def valid_snapshot(feed):
     return isinstance(feed,dict) and isinstance(feed.get('rows'),list) and isinstance(feed.get('quality'),dict) and bool(feed['rows'])
-def run(feed,old,now,limit=DEFAULT_LIMIT,extractor=None,clock=None):
+def run(feed,old,now,limit=DEFAULT_LIMIT,extractor=None,clock=None,coverage=None):
     clock=clock or (lambda:now)
     if not valid_snapshot(feed):raise ValueError('missing valid original feed')
     if not 1<=limit<=MAX_LIMIT:raise ValueError('limit must be 1..10')
     if old and (not isinstance(old,dict) or old.get('schema_version')!=1 or not isinstance(old.get('records'),dict)):raise ValueError('invalid prior detail archive; refusing to overwrite')
+    from coverage_bridge import overlay
+    feed,origins=overlay(feed,coverage or {})
     records=dict(old.get('records',{}));eligible,unsupported,ineligible=eligible_rows(feed)
     choices,due_count=select(eligible,records,now,limit)
     stats=dict(status='idle',eligible=len(eligible),unsupported=unsupported,ineligible=ineligible,due=due_count,attempted=0,succeeded=0,ready=0,partial=0,failed=0,insufficient=0,new_details=0,changed_details=0,attempted_at=None)
@@ -311,6 +325,7 @@ def run(feed,old,now,limit=DEFAULT_LIMIT,extractor=None,clock=None):
     for row,q,src in choices:
         previous=records.get(row[7],{})
         result=attempt(row,q,src,feed,previous,clock(),extractor,clock)
+        if row[7] in origins:result['indexed_url']=origins[row[7]]
         records[row[7]]=result;stats['attempted']+=1
         if result['attempt_status']=='ok':
             stats['succeeded']+=1;stats[result['status']]+=1
@@ -325,9 +340,12 @@ def run(feed,old,now,limit=DEFAULT_LIMIT,extractor=None,clock=None):
     return result
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('--feed',type=Path,default=DEFAULT_FEED);ap.add_argument('--output',type=Path,default=DEFAULT_OUTPUT);ap.add_argument('--limit',type=int,default=DEFAULT_LIMIT)
+    ap.add_argument('--coverage',type=Path,default=None)
     args=ap.parse_args()
     feed=json.loads(args.feed.read_text(encoding='utf8'));old=json.loads(args.output.read_text(encoding='utf8')) if args.output.exists() else {}
-    result=run(feed,old,datetime.now(TZ),args.limit,clock=lambda:datetime.now(TZ))
+    cpath=args.coverage or args.feed.with_name('coverage.json')
+    coverage=json.loads(cpath.read_text(encoding='utf8')) if cpath.exists() else {}
+    result=run(feed,old,datetime.now(TZ),args.limit,clock=lambda:datetime.now(TZ),coverage=coverage)
     args.output.parent.mkdir(parents=True,exist_ok=True)
     if result!=old or not args.output.exists():
         temporary=args.output.with_suffix(args.output.suffix+'.tmp')
