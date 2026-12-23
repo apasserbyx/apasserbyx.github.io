@@ -36,6 +36,7 @@
   {% if page.tool_id %}<link rel="stylesheet" href="/assets/{{ page.tool_css | default: page.tool_id }}.css">{% endif %}
   <script type="module" src="/assets/site.js"></script>
   {% if page.tool_id %}<script type="module" src="/assets/{{ page.tool_id }}.js"></script>{% endif %}
+  <script defer src="/assets/section-cue.js"></script>
 </head>
 <body data-section="{{ page.section }}">
   {% include icons.html %}
