@@ -87,32 +87,61 @@
       const left = align ? hero.left : (innerWidth - width) / 2
       const top = align ? hero.top : (innerHeight - width * .17) / 2
       Object.assign(logo.style, { position:'absolute', left:left+'px', top:top+'px', width:width+'px' })
-      Object.assign(caption.style, { left:left+'px', top:top+width*.15+'px', width:width+'px' })
+      const label = align && document.querySelector('.wordmark p')?.getBoundingClientRect()
+      Object.assign(caption.style, { left:left+'px', top:(label ? label.top : top+width*.17)+'px', width:width+'px' })
 
-      const ink = ['#00cee3', '#f10095', '#ffd500']
-      logo.querySelectorAll('path').forEach((part, i) => {
-        part.style.transformBox = 'fill-box'
-        part.style.transformOrigin = 'center'
-        part.style.strokeDasharray = '1 1'
-        const angle = i * 2.4
-        const dx = Math.round(27 * Math.cos(angle))
-        const dy = Math.round(33 * Math.sin(angle))
-        const turn = (i % 2 ? -1 : 1) * (60 + (i * 47) % 140)
-        const scatter = 'translate('+dx+'px,'+dy+'px) rotate('+turn+'deg)'
-        const rest = {transform:'none', stroke:'#101010', strokeDashoffset:'0'}
-        const start = (i * 13 % 29) / 100
-        part.animate([
-          {offset:0, opacity:0, strokeDashoffset:'1', transform:scatter},
-          {offset:.06+start, opacity:1, strokeDashoffset:'.94', transform:scatter},
-          {offset:.40+start*.16, ...rest},
-          {offset:.53+start*.12, ...rest},
-          {offset:.67+start*.19, ...rest, transform:scatter, stroke:i%3 ? '#101010' : ink[(i/3)%3]},
-          {offset:.95+start*.15, ...rest},
-          {offset:1, ...rest}
-        ].map(step => ({...step, easing:'cubic-bezier(.35,0,.15,1)'})), {duration:2920, fill:'both'})
+      // Sample smooth trajectories once. The browser interpolates between
+      // samples on the document timeline, independent of display refresh rate.
+      const ink = ['#00bdd4', '#ee0082', '#f6cb00']
+      const clamp = x => Math.min(1, Math.max(0, x))
+      const smooth = x => { x = clamp(x); return x*x*(3-2*x) }
+      const duration = 2920
+      const animations = []
+      Array.from(logo.children).forEach((group, index) => {
+        Array.from(group.children).forEach((part, j) => {
+          const phase = index * 1.14 + j * 2.42
+          const side = Math.cos(phase)
+          const sign = Math.sin(phase) < 0 ? -1 : 1
+          const delay = 45 + index * 34 + j * 53
+          const release = 1210 + index * 26 + j * 36
+          part.style.transformBox = 'fill-box'
+          part.style.transformOrigin = 'center'
+          part.style.strokeDasharray = '1 1'
+          const frames = Array.from({length:147}, (_, k) => {
+            const ms = k * 20
+            const u = clamp((ms - delay) / (690 + j * 45))
+            const drift = (1 - smooth(u)) * Math.cos(u * 2)
+            const v = clamp((ms - release) / (1120 + j * 60))
+            // A wave crosses the word. Tangential motion continues through
+            // the apex, then a small damped overshoot settles each stroke.
+            const envelope = Math.sin(Math.PI * v) ** 2
+            const lift = envelope * Math.sin(1.36 * Math.PI * v)
+            const arc = envelope * Math.cos(Math.PI * v)
+            const x = -13 * drift + 19 * side * lift + 24 * sign * arc
+            const y = sign * (17 * drift + (19 + 14 * Math.abs(side)) * lift) - 9 * side * arc
+            const angle = sign * (38 * drift + (58 + 36 * side) * lift + 28 * arc)
+            return {
+              transform: 'translate('+x.toFixed(3)+'px,'+y.toFixed(3)+'px) rotate('+angle.toFixed(3)+'deg)',
+              opacity: smooth(u * 4),
+              strokeDashoffset: String(1 - smooth(u * 1.18))
+            }
+          })
+          animations.push(part.animate(frames, {duration, fill:'both'}))
+          if (j === 0 && index % 4 !== 1) {
+            animations.push(part.animate([
+              {stroke:'#101010'}, {stroke:ink[index % 3],offset:.44}, {stroke:'#101010'}
+            ], {delay:release+130, duration:605, easing:'ease-in-out'}))
+          }
+        })
       })
-      caption.animate([{opacity:0},{opacity:1,offset:.17},{opacity:1,offset:.85},{opacity:0}], {delay:1270, duration:2160, fill:'both'})
-      frame.animate([{opacity:1},{opacity:0}], {delay:3330,duration:320,fill:'forwards'}).onfinish = finish
+      animations.push(caption.animate([
+        {opacity:0, transform:'translateY(6px)'}, {opacity:1, transform:'translateY(0)'}
+      ], {delay:770, duration:600, easing:'cubic-bezier(.22,.68,.32,1)', fill:'both'}))
+      const fade = frame.animate([{opacity:1},{opacity:0}], {delay:2980,duration:430,easing:'ease-in-out',fill:'forwards'})
+      fade.onfinish = finish
+      animations.push(fade)
+      const origin = document.timeline.currentTime
+      if (origin != null) animations.forEach(a => { a.startTime = origin })
     } catch {
       finish()
     }
