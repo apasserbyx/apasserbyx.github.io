@@ -1,0 +1,24 @@
+name: FinFirst daily
+on:
+  schedule:
+    - cron: '17 23 * * *'
+  workflow_dispatch:
+  push:
+    paths: ['_finfirst/collect.py']
+permissions:
+  contents: write
+concurrency: finfirst-daily
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 _finfirst/collect.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add finfirst/feed.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Refresh FinFirst source index"
+          git push
