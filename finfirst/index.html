@@ -18,16 +18,24 @@ function render(){
 tabs.innerHTML=['ȫ��','����','����','�ҵ��ղ�'].map((x,i)=>'<button class="'+(i===tab?'on':'')+'" onclick="tab='+i+';render()">'+x+'</button>').join('')
 rows=data.filter(r=>(!tab||r[0]===['','����','����'][tab]||tab===3&&fav.has(r[7]))&&r.join(' ').toLowerCase().includes(q.value.trim().toLowerCase()))
 count.textContent='�� '+rows.length+' ������'
-list.innerHTML=rows.map(([c,l,d,t,p,h,s,u],i)=>`<article><section><div><em>${l}</em>��<small>${c} �� ${d}</small></div><button onclick="star(${i})">${fav.has(u)?'�� ���ղ�':'�� �ղ�'}</button></section><h2>${t}</h2><p>${p}</p><details><summary>���˼·</summary><p>${h}</p></details><footer>${s}<a href="${u}" target="_blank" rel="noopener">�鿴ԭ��</a></footer></article>`).join('')||'<article>����ƥ�䰸����<button onclick="q.value=String();tab=0;render()">�鿴ȫ��</button></article>'
+list.innerHTML=rows.map(([c,l,d,t,p,h,s,u],i)=>`<article><section><div><em>${l}</em>��<small>${c} �� ${d}</small></div><button onclick="star(${i})">${fav.has(u)?'�� ���ղ�':'�� �ղ�'}</button></section><h2>${t}</h2><p>${p}</p><details><summary>���˼·</summary><p>${h}</p></details>${(window.related?.get(u)||[]).map(r=>'<a target="_blank" rel="noopener" href="'+encodeURI(r[7]).replaceAll('&','&amp;')+'">相关报道 · '+r[6].replace(/[<>&]/g,'')+'</a>').join('')}<footer>${s}<a href="${u}" target="_blank" rel="noopener">�鿴ԭ��</a></footer></article>`).join('')||'<article>����ƥ�䰸����<button onclick="q.value=String();tab=0;render()">�鿴ȫ��</button></article>'
 download.disabled=!rows.length}
 function star(i){let u=rows[i][7];fav.has(u)?fav.delete(u):fav.add(u);localStorage.stars=JSON.stringify([...fav]);render()}
 q.oninput=render;render()
 fetch('https://raw.githubusercontent.com/apasserbyx/apasserbyx.github.io/main/finfirst/feed.json',{cache:'no-store'}).then(r=>r.json()).then(f=>{
+const topics=['Token碳足迹贷款','湾区特殊资产投资基金','创新机制科创债','超长期限人工智能产业链科创债']
+const more=new Map()
 for(let row of f.rows){
 if(!/^https:\/\//.test(row[7])||data.some(d=>d[7]===row[7]||d[3]===row[3]))continue
+const topic=topics.find(t=>row[3].includes(t))
+const match=topic&&data.find(d=>d[3].includes(topic)&&d[2].slice(0,7)===row[2].slice(0,7))
+if(match){
+if(!more.has(match[7]))more.set(match[7],[])
+more.get(match[7]).push(row);continue
+}
 data.push(row.map(x=>x.replace(/^[=+@-]/,"’download.onclick=").replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')))
 }
-data.sort((a,b)=>b[2].localeCompare(a[2]));render()
+window.related=more;data.sort((a,b)=>b[2].localeCompare(a[2]));render()
 document.getElementById('sync').textContent='上次检索 '+f.checked+' 北京时间 · '+f.feeds+' 组检索成功 · 自动报道待核实'
 }).catch(()=>document.getElementById('sync').textContent='仅显示精选案例 · 暂未取得在线更新')
 download.onclick=()=>{let a=document.createElement('a');a.download='�״��۲�.csv';a.href=URL.createObjectURL(new Blob(['\ufeff����,�ھ�,����,����,ժҪ,���˼·,��Դ,����\r\n'+rows.map(r=>r.map(x=>'"'+x.replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
