@@ -4,7 +4,7 @@ on:
     - cron: '17 23 * * *'
   workflow_dispatch:
   push:
-    paths: ['_finfirst/collect.py']
+    paths: ['_finfirst/collect.py', '.github/workflows/finfirst.yml']
 permissions:
   contents: write
 concurrency: finfirst-daily
@@ -21,4 +21,5 @@ jobs:
           git add finfirst/feed.json
           git diff --cached --quiet && exit 0
           git commit -m "Refresh FinFirst source index"
+          git pull --rebase origin main
           git push
