@@ -1,0 +1,35 @@
+<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>�״��۲� �� ���ڲ���������</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7f7;color:#142f38;font:16px/1.75 system-ui,"Microsoft YaHei",sans-serif}main,nav{width:min(1000px,92%);margin:auto}header{background:white}nav,section,footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}nav{height:72px;font-size:21px;font-weight:bold}b{color:#087466}button,input,a{font:inherit}button,a{cursor:pointer;border:none;background:none;color:#076b60;text-decoration:none;font-size:14px;padding:8px 12px;border-radius:7px}button:hover,a:hover,.on{background:#d9efe9}aside{margin:26px 0;background:linear-gradient(110deg,#092e38,#086055);color:white;position:relative;overflow:hidden;padding:32px 4%;border-radius:16px}svg{position:absolute;right:0;bottom:0;height:100%;pointer-events:none}h1{font-size:clamp(24px,5vw,36px);margin:0 0 16px;position:relative}input{width:min(100%,540px);padding:13px 16px;border:0;border-radius:9px;position:relative}article{background:white;border:1px solid #dde7e6;border-radius:12px;margin:14px 0;padding:22px 3%}small,footer{color:#587079;font-size:14px}em{font:normal 14px system-ui;background:#dff3ec;color:#096559;padding:5px 9px;border-radius:5px}h2{font-size:21px;margin:14px 0 5px}p{margin:5px 0 16px;color:#425b62}footer{border-top:1px solid #edf1f1;padding-top:10px}summary{cursor:pointer;color:#08695f;font-size:15px}details{margin-bottom:12px}main{padding-bottom:40px}#tabs{display:flex;flex-wrap:wrap}#download{background:#08695f;color:white}@media(max-width:600px){svg{opacity:.36}article{padding:16px}button,a{padding:7px}h2{font-size:19px}}
+</style>
+<header><nav><span><b>?</b> �״��۲�</span><button id="download">�����嵥 CSV</button></nav></header>
+<main><aside><svg viewBox="0 0 460 200" id="waves"></svg><h1>���ڲ����״�������</h1><input type=search id=q placeholder="�����������������¹ؼ���" aria-label="��������"></aside>
+<section><div id=tabs></div><small id=count></small></section><small id="sync">精选案例 · 正在检查新增报道</small><div id=list></div><small>����Ϊ���Ϸ������ڻ�������ݡ���ȫ���״����ȱ���������Դ�ھ���δ�����϶����ղؽ������ڵ�ǰ�������</small>
+<section><a href="https://www.bing.com/search?q=����+%22ȫ���׵�%22&filters=ex1%3a%22ez1%22" target=_blank rel=noopener>������һ����ڱ���</a><a href="https://www.bing.com/search?q=����+%22ȫ���״�%22&filters=ex1%3a%22ez1%22" target=_blank rel=noopener>������һ���������</a></section></main>
+<script>
+waves.innerHTML=Array.from({length:38},(_,i)=>'<path fill="none" stroke="#83e2bb" opacity=".43" d="M0 210 Q150 '+(20+i*5)+' 240 '+(110+i*2)+' T490 '+(-100+i*7)+'"/>').join('')
+const data=[
+['����','ȫ���׵�','2026-12-18','��ҵ���н� Token ̼�㼣�����������Ĵ�������','���۰Ĵ�����һ����ҵ��������������Ŀ����ʱ�����н���λ Token ��̼�ŷ�����Ϊ��������ָ�꣬����ÿ��λ�����������ŷš�','��������ǰԼ������߽磬�ſ����ͬһ�ھ������õ�͸��ر仯��','21 �ƾ� �� �����Ƹ�ת��','https://finance.eastmoney.com/a/202612183958955496.html'],
+['����','ȫ���׵�','2026-09-07','�Ϻ���Ͷ���г��������˹����ܲ�ҵ���ƴ�ծ','���ծȯ����Ϊ 10 �꣬��ģ 30 ��Ԫ��Ʊ������ 2.02%��ļ���ʽ��ص�Ͷ���˹����ܲ�ҵ����������','���ʽ��������з����ڶ��գ�������ҵ�ڲ�Ʒ��ҵ��ǰ�ĳ�ծѹ����','�Ϻ��й���ί','https://www.gzw.sh.gov.cn/shgzw_zxzx_gqdt/20260907/e9e910bc6db7410c97da3eba715878e1.html'],
+['����','ȫ���׸�','2021-06-03','���ϴ������𼶴�������ָ������','ʡ���ݡ������������ֵ��������񷿵����ձ��ѡ����ؽ���������Ϊ����ָ����Ʒ�Ĵ���������Ϊ�����ṩ�����ȼ�֮��ı��ϡ�','�Ȳ��㲻ͬ���µ��⸶ȱ�ڣ���ȷ�����������������ٱ��հ��š�','������ �� ���ϲ���','https://www.mof.gov.cn/zhengwuxinxi/xinwenlianbo/yunnancaizhengxinxilianbo/202106/t20210603_3714133.htm'],
+['����','ȫ���״�','2021','�������������������嵥����Ԥ��֧����Χ','�������������ܲ��Ź�ͬ��������������Ŀ����ȷ�����е���Щ֧�����Σ�������ȵ����嵥��Ϊ���Ԥ������ṩ���ݡ�','Ԥ������ʱ����˶Ա��϶���֧�����κ��˳����������ٶ�����Ԥ�������������','������ �� ����Ԥ�㱨�� PDF','https://www.mof.gov.cn/zhuantihuigu/2020bghb_15240/202103/P020210301594481371909.pdf#page=29']]
+let tab=0,rows=[],fav=new Set(JSON.parse(localStorage.getItem('stars')||'[]'))
+function render(){
+tabs.innerHTML=['ȫ��','����','����','�ҵ��ղ�'].map((x,i)=>'<button class="'+(i===tab?'on':'')+'" onclick="tab='+i+';render()">'+x+'</button>').join('')
+rows=data.filter(r=>(!tab||r[0]===['','����','����'][tab]||tab===3&&fav.has(r[7]))&&r.join(' ').toLowerCase().includes(q.value.trim().toLowerCase()))
+count.textContent='�� '+rows.length+' ������'
+list.innerHTML=rows.map(([c,l,d,t,p,h,s,u],i)=>`<article><section><div><em>${l}</em>��<small>${c} �� ${d}</small></div><button onclick="star(${i})">${fav.has(u)?'�� ���ղ�':'�� �ղ�'}</button></section><h2>${t}</h2><p>${p}</p><details><summary>���˼·</summary><p>${h}</p></details><footer>${s}<a href="${u}" target="_blank" rel="noopener">�鿴ԭ��</a></footer></article>`).join('')||'<article>����ƥ�䰸����<button onclick="q.value=String();tab=0;render()">�鿴ȫ��</button></article>'
+download.disabled=!rows.length}
+function star(i){let u=rows[i][7];fav.has(u)?fav.delete(u):fav.add(u);localStorage.stars=JSON.stringify([...fav]);render()}
+q.oninput=render;render()
+fetch('https://raw.githubusercontent.com/apasserbyx/apasserbyx.github.io/main/finfirst/feed.json',{cache:'no-store'}).then(r=>r.json()).then(f=>{
+for(let row of f.rows){
+if(!/^https:\/\//.test(row[7])||data.some(d=>d[7]===row[7]||d[3]===row[3]))continue
+data.push(row.map(x=>x.replace(/^[=+@-]/,"’download.onclick=").replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')))
+}
+data.sort((a,b)=>b[2].localeCompare(a[2]));render()
+document.getElementById('sync').textContent='上次检索 '+f.checked+' 北京时间 · '+f.feeds+' 组检索成功 · 自动报道待核实'
+}).catch(()=>document.getElementById('sync').textContent='仅显示精选案例 · 暂未取得在线更新')
+download.onclick=()=>{let a=document.createElement('a');a.download='�״��۲�.csv';a.href=URL.createObjectURL(new Blob(['\ufeff����,�ھ�,����,����,ժҪ,���˼·,��Դ,����\r\n'+rows.map(r=>r.map(x=>'"'+x.replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+</script></html>
+
