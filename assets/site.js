@@ -20,24 +20,6 @@ function notice(text) {
   messageTimeout = setTimeout(() => node.classList.remove('visible'), 2300)
 }
 
-function updateTheme(night) {
-  document.documentElement.dataset.theme = night ? 'night' : 'day'
-  const toggle = $('[data-theme-switch]')
-  toggle.title = night ? '切换到白天' : '切换到夜晚'
-  toggle.setAttribute('aria-label', toggle.title)
-  $('meta[name="theme-color"]').content = night ? '#0e1728' : '#ffffff'
-}
-const nightMode = matchMedia('(prefers-color-scheme: dark)')
-updateTheme(document.documentElement.dataset.theme === 'night')
-nightMode.addEventListener?.('change', e => {
-  if (!read('dark')) updateTheme(e.matches)
-})
-$('[data-theme-switch]').onclick = () => {
-  const night = document.documentElement.dataset.theme !== 'night'
-  updateTheme(night)
-  save('dark', String(night))
-}
-
 const create = $('[data-create]')
 const date = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10)
 const initial = '---\ntitle: "文章标题"\ntopic: 技术笔记\ndescription: "用一两句话介绍文章"\n---\n\n正文写在这里。\n'
@@ -137,13 +119,13 @@ for (const button of $$('[data-save]')) {
 refreshMarks()
 addEventListener('storage', e => {
   if (e.key === 'passerby:saved' || !e.key) { marks = getMarks(); refreshMarks() }
-  if (e.key === 'dark' || !e.key) updateTheme(e.newValue === 'true' || (!e.newValue && nightMode.matches))
+
 })
 addEventListener('pageshow', e => {
   if (e.persisted) {
     marks = getMarks()
     refreshMarks()
-    updateTheme(read('dark') === 'true' || (read('dark') === null && nightMode.matches))
+
   }
 })
 
@@ -251,7 +233,8 @@ function resolveOldLink() {
   if (location.pathname !== '/') return
   let key
   try { key = decodeURIComponent(location.hash.slice(1)) } catch { return }
-  if (['archive','projects','about','tools'].includes(key)) location.replace('/' + key + '/')
+  if (['archive','projects','about'].includes(key)) location.replace('/' + key + '/')
+  if (key === 'tools') location.replace('/archive/')
   if (key === 'search') {
     history.replaceState(null, '', location.pathname + location.search)
     openSearch()
@@ -294,32 +277,22 @@ if (article) {
   progress()
 }
 
-async function moreRepos() {
-  const section = $('#remote-projects')
-  if (!section) return
-  try {
-    const response = await fetch('https://api.github.com/users/apasserbyx/repos?sort=pushed&per_page=30', { signal:AbortSignal.timeout(6000), credentials:'omit' })
-    if (!response.ok) return
-    const data = await response.json()
-    if (!Array.isArray(data)) return
-    for (const repo of data) {
-      if (repo.private || !repo.name || document.getElementById(repo.name)) continue
-      const link = document.createElement('a')
-      link.href = github + '/' + encodeURIComponent(repo.name)
-      link.target = '_blank'
-      link.rel = 'noopener'
-      const tag = document.createElement('span')
-      tag.className = 'language'
-      tag.dataset.lang = tag.textContent = repo.language || 'GitHub'
-      link.append(repo.name, tag)
-      $('.repo-list', section).append(link)
-      section.hidden = false
-    }
-  } catch { /* The curated projects are always present. */ }
-}
-moreRepos()
-if ($('[data-audio]')) {
-  import('./ocean.js').then(m => m.setupOcean()).catch(() => {
-    $('[data-audio]').onclick = () => notice('海浪声暂时无法播放，请刷新后重试')
-  })
+
+for (const pre of document.querySelectorAll('.prose pre')) {
+  const raw = pre.textContent
+  const button = document.createElement('button')
+  button.className = 'copy-code'
+  button.textContent = '复制代码'
+  button.onclick = async () => {
+    try { await navigator.clipboard.writeText(raw); notice('代码已复制') }
+    catch { const range = document.createRange(); range.selectNodeContents(pre); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range); notice('已选中，请手动复制') }
+  }
+  pre.before(button)
+  if (pre.firstElementChild?.tagName === 'CODE') {
+    const numbers = document.createElement('span')
+    numbers.className = 'numbers'
+    numbers.setAttribute('aria-hidden','true')
+    numbers.dataset.rows = raw.trimEnd().split('\n').map((_,i)=>i+1).join('\n')
+    pre.prepend(numbers)
+  }
 }

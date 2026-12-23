@@ -1,19 +1,15 @@
 ---
 layout: default
-section: tools
-title: 工具箱
-description: 在浏览器中专注计时，转换图片，做动画实验，写一张属于你的海岸明信片。
+section: archive
+title: 工具箱已下线
+description: 工具箱已停止使用，相关文章仍可阅读。
 ---
-<div class="wrap subpage">
-  <h1>工具箱</h1>
-  <p class="intro">不用安装，打开就能用。图片和文字只在你的浏览器中处理。</p>
-  <div class="tool-grid">
-    {% for tool in site.data.tools %}
-    <div class="tool-tile">
-      <a href="/tools/{{ tool.id }}/"><svg class="art" aria-hidden="true"><use href="#art-{{ tool.id }}"/></svg><h2>{{ tool.title }}</h2>
-      <p>{{ tool.intro }}</p><span>打开工具 <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></span></a>
-      <a class="reading-link" href="{{ tool.article }}"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>{{ tool.reading }}</a>
-    </div>
-    {% endfor %}
-  </div>
+<div class="wrap narrow subpage">
+  <h1 class="cue">工具箱已下线</h1>
+  <p>旧链接保留在这里，你可以继续阅读相关的文章。</p>
+  <p><a href="{% post_url 2026-12-15-time %}">切到后台，倒计时为什么会变慢？ →</a></p>
+  <p><a href="{% post_url 2026-12-15-pixels %}">透明的天空，为什么变黑了？ →</a></p>
+  <p><a href="{% post_url 2026-12-15-jump %}">让跳跃有重量的 24 帧 →</a></p>
+  <p><a href="{% post_url 2026-12-15-walk %}">散步回来，给今天写张明信片 →</a></p>
+  <p><a class="subtle-link" href="/archive/">浏览全部文章</a></p>
 </div>

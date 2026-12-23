@@ -2,48 +2,15 @@
 layout: default
 section: home
 ---
-<section class="hero scene" aria-label="漫游实验室">
-  {% include scene.html %}
-  <div class="wrap hero-inner">
-    <div class="overline">Passerby Lab</div>
-    <div class="hero-title"><h1>漫游实验室</h1>
-      <a href="/tools/postcard/" class="plane-link" aria-label="把这片海做成明信片"><svg class="plane" viewBox="0 0 160 90" aria-hidden="true">
-      <path d="M3 71c39 3 65-17 58-34-5-12-23 0-10 12 16 17 39 5 66-19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 8" fill="none"/>
-      <g><path d="m93 21 62-17-23 52-13-19-6 10-2-17Z" fill="#1768eb"/><path d="m93 21 62-17-44 26Z" fill="#489fff"/><path d="m111 30 44-26-36 33-6 10Z" fill="#0755bb"/><path d="m111 30 35-20-31 24-2 13Z" fill="#fff"/></g>
-    </svg><span aria-hidden="true">把这片海做成明信片</span></a>
-    </div>
-    <p>写代码，做动画，记录生活里的小小灵感。</p>
-    <div class="hero-actions">
-      <a href="#latest" class="btn primary"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>阅读文章</a>
-      <a href="/finfirst/" class="btn glass">首创观察 · 经济金融</a>
-      <a href="/tools/" class="btn glass"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg>探索工具箱</a>
-    </div>
-  </div>
+<section class="wordmark">
+<h1><button type="button" data-replay data-apx-logo aria-label="apasserbyx · 重播开场">apasserbyx</button></h1>
+<p>DEVELOPER</p>
 </section>
-<div class="wrap home-grid">
-  <section id="latest" aria-labelledby="recent-title">
-    <div class="section-bar"><h2 id="recent-title">最新文章</h2>{% include filters.html %}</div>
-    <div class="stories" data-list>
-      {% for post in site.posts %}{% unless post.sample %}{% include item.html %}{% endunless %}{% endfor %}
-    </div>
-    <p data-empty hidden role="status">这个主题还没有文章。</p>
-    <a class="more" href="/archive/">查看全部文章 <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></a>
-  </section>
-  <aside class="sidebar">
-    <div class="section-bar"><h2>随手工具</h2><a class="subtle-link" href="/tools/">全部工具 <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></a></div>
-    <div class="tool-list">
-      {% for tool in site.data.tools %}
-      <a class="tool-row" href="/tools/{{ tool.id }}/">
-        <svg class="art" aria-hidden="true"><use href="#art-{{ tool.id }}"/></svg>
-        <div><h3>{{ tool.title }}</h3><p>{{ tool.short }}</p></div><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
-      </a>
-      {% endfor %}
-    </div>
-    <div class="section-bar secondary"><h2>开源项目</h2><a class="subtle-link" href="/projects/">更多项目 <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></a></div>
-    <div class="repo-list">
-      {% for project in site.data.projects %}
-        <a href="/projects/#{{ project.repo }}"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>{{ project.name }}<span class="language" data-lang="{{ project.tech }}">{{ project.tech }}</span></a>
-      {% endfor %}
-    </div>
-  </aside>
-</div>
+<section class="latest" aria-label="最近文章">
+<a class="all" href="/archive/">LATEST <span>全部文章 ↗</span></a>
+{% assign shown = 0 %}
+{% for post in site.posts %}{% unless post.sample %}
+<a href="{{ post.url }}" class="line"><time>{{ post.date | date: "%Y.%m.%d" }}</time><strong>{{ post.title | escape }}</strong><span>→</span></a>
+{% assign shown = shown | plus: 1 %}{% if shown == 3 %}{% break %}{% endif %}
+{% endunless %}{% endfor %}
+</section>

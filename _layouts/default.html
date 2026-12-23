@@ -3,67 +3,37 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% if page.title %}{{ page.title | escape }} · Passerby{% else %}{{ site.title | escape }}{% endif %}</title>
+  <title>{% if page.title %}{{ page.title | escape }} · apasserbyx{% else %}{{ site.title | escape }}{% endif %}</title>
   <meta name="description" content="{{ page.description | default: site.description | escape }}">
   <meta name="theme-color" content="#ffffff">
   <meta property="og:type" content="{% if page.layout == 'post' %}article{% else %}website{% endif %}">
   <meta property="og:title" content="{{ page.title | default: site.title | escape }}">
   <meta property="og:description" content="{{ page.description | default: site.description | escape }}">
-  <meta property="og:image" content="{{ site.url }}/hero.png">
+
   <meta property="og:url" content="{{ site.url }}{{ page.url }}">
-  <link rel="icon" type="image/svg+xml" href="/assets/mark.svg">
+  <link rel="icon" type="image/svg+xml" href="/assets/apx.svg">
   <link rel="canonical" href="{{ site.url }}{{ page.url }}">
   <link rel="alternate" type="application/rss+xml" title="{{ site.title }}" href="/feed.xml">
-  <script>
-    try {
-      const value = localStorage.getItem('dark')
-      if (value === 'true' || (value === null && matchMedia('(prefers-color-scheme:dark)').matches))
-        document.documentElement.dataset.theme = 'night'
-    } catch {}
-  </script>
-  <link rel="stylesheet" href="/assets/site.css">
-  <style>
-    @media(min-width:741px) and (max-width:1100px) {
-      .masthead .mast-inner {gap:2vw}
-      .masthead nav {gap:1.55vw;font-size:clamp(14px,1.65vw,16px)}
-      .masthead .search-trigger span {display:none}
-      .masthead .search-trigger {width:36px;padding:0;justify-content:center}
-    }
-    @media(max-width:740px) {
-      .masthead nav {font-size:clamp(14px,3.8vw,16px);overflow-x:auto;column-gap:6px}
-    }
-  </style>
-  {% if page.tool_id %}<link rel="stylesheet" href="/assets/{{ page.tool_css | default: page.tool_id }}.css">{% endif %}
+  <link rel="stylesheet" href="/assets/studio.css">
+  <script defer src="/assets/apx-motion.js"></script>
   <script type="module" src="/assets/site.js"></script>
-  {% if page.tool_id %}<script type="module" src="/assets/{{ page.tool_id }}.js"></script>{% endif %}
-  <script defer src="/assets/section-cue.js"></script>
 </head>
-<body data-section="{{ page.section }}">
-  {% include icons.html %}
-  <a href="#content" class="skip">跳到正文</a>
-  <header class="masthead">
-    <div class="wrap mast-inner">
-      {% include brand.html %}
-      <nav aria-label="主导航">
-        <a href="/" {% if page.section == 'home' %}aria-current="page"{% endif %}>首页</a>
-        <a href="/archive/" {% if page.section == 'archive' %}aria-current="page"{% endif %}>文章</a>
-        <a href="/tools/" {% if page.section == 'tools' %}aria-current="page"{% endif %}>工具箱</a>
-        <a href="/finfirst/">首创观察</a>
-        <a href="/projects/" {% if page.section == 'projects' %}aria-current="page"{% endif %}>项目</a>
-        <a href="/about/" {% if page.section == 'about' %}aria-current="page"{% endif %}>关于</a>
-      </nav>
-      <div class="utilities">
-        <button class="search-trigger" data-search aria-haspopup="dialog" aria-label="全站搜索"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span>搜索</span><kbd>Ctrl K</kbd></button>
-        <a class="icon-btn saved-link" href="/archive/?saved=1" aria-label="我的收藏" title="我的收藏"><svg class="icon" aria-hidden="true"><use href="#i-bookmark"/></svg></a>
-        <button class="icon-btn" data-theme-switch aria-label="切换主题" title="切换主题"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg></button>
-        <a class="icon-btn github-link" href="https://github.com/apasserbyx" aria-label="GitHub 主页" title="GitHub" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg></a>
-      </div>
-    </div>
-  </header>
-  <main id="content">{{ content }}</main>
+<body class="view-{{ page.section }}">
+{% include icons.html %}
+<a href="#main" class="skip">跳到内容</a>
+<header class="masthead">
+{% unless page.section == 'home' %}<a class="logo" data-apx-logo href="/" aria-label="apasserbyx 首页">apasserbyx</a>{% endunless %}
+<nav aria-label="主导航">
+{% assign links = "archive,BLOG,文章|projects,PROJECTS,项目|about,ABOUT,关于" | split: "|" %}
+{% for link in links %}{% assign p = link | split: "," %}
+<a href="/{{ p[0] }}/" {% if page.section == p[0] %}aria-current="page"{% endif %}><b>{{ p[1] }}</b> {{ p[2] }}</a>
+{% endfor %}
+<button data-search aria-label="全站搜索" title="搜索 Ctrl K"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><kbd hidden>Ctrl K</kbd></button>
+</nav></header>
+<main id="main">{{ content }}</main>
   <footer class="footer">
     <div class="wrap foot-inner">
-      <div>© {{ site.time | date: "%Y" }} Passerby <span class="foot-by">· <a href="https://github.com/apasserbyx">@apasserbyx</a></span></div>
+      <div>© {{ site.time | date: "%Y" }} apasserbyx</div>
       <div class="foot-links">
         <a href="https://github.com/apasserbyx/apasserbyx.github.io/new/main" data-create target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg>写文章</a>
         <a href="https://github.com/apasserbyx/apasserbyx.github.io"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>源码</a>
@@ -72,13 +42,13 @@
     </div>
   </footer>
   <dialog id="search" aria-label="全站搜索">
-    <div class="search-head"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input type="search" enterkeyhint="search" aria-label="搜索文章、工具或项目" placeholder="搜索文章、工具或项目" autocomplete="off"><button class="icon-btn" data-close aria-label="关闭搜索"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <div class="search-head"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input type="search" enterkeyhint="search" aria-label="搜索文章或项目" placeholder="搜索文章或项目" autocomplete="off"><button class="icon-btn" data-close aria-label="关闭搜索"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
     <p class="search-summary" role="status"></p>
     <div class="results"></div>
   </dialog>
   <template id="directory">
-    <a href="/finfirst/" data-type="工具" data-terms="金融 财政 经济 全国首创 试点 日报 周报">首创观察</a>
-    {% for tool in site.data.tools %}<a href="/tools/{{ tool.id }}/" data-type="工具" data-terms="{{ tool.keywords }} {{ tool.short }}">{{ tool.title }}</a>{% endfor %}
+    <a href="/finfirst/" data-type="项目" data-terms="金融 财政 经济 全国首创 试点 日报 周报">首创观察</a>
+
     {% for project in site.data.projects %}<a href="/projects/#{{ project.repo }}" data-type="项目" data-terms="{{ project.tech }} {{ project.about }}">{{ project.name }}</a>{% endfor %}
     {% for post in site.posts %}<a href="{{ post.url }}" data-path="{{ post.path | escape }}" data-type="{% if post.sample %}示例{% else %}文章{% endif %}" data-terms="{{ post.topic | escape }} {{ post.description | escape }}">{{ post.title | escape }}</a>{% endfor %}
   </template>

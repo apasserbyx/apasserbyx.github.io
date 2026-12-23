@@ -2,14 +2,64 @@
 layout: default
 title: 项目
 section: projects
-description: 这里有 Android 专注应用、图片处理和浏览器扩展的开源实现。
+description: 浏览 apasserbyx 的应用、扩展和数据项目，了解技术栈及源代码。
+exhibits:
+  - id: potato
+    title: Potato
+    label: 专注与习惯
+    tech: Kotlin
+    desc: Android 专注应用。正计时与番茄钟记录每段专注时间，结合定时提醒和打卡统计回看习惯。
+  - id: finfirst
+    title: FinFirst
+    label: 首创观察
+    tech: JavaScript
+    desc: 按日期浏览金融与财政创新案例，追踪报道、发布机构与原始出处。
+  - id: picture-change
+    title: Picture Change
+    label: 图像转换
+    tech: Java
+    desc: 用 Java 处理图像文件，探索不同图片格式之间的转换。
+  - id: Ad-blocking
+    title: Ad Blocking
+    label: 浏览器扩展
+    tech: JavaScript
+    desc: 用自定义规则过滤广告，串联 Chrome 扩展的弹窗、后台脚本与内容脚本。
+  - id: apasserbyx.github.io
+    title: apasserbyx
+    label: 个人技术博客
+    tech: Jekyll
+    desc: 用 Markdown 写作，通过 Jekyll 构建与 GitHub Pages 发布。界面动效以 SVG 和原生浏览器动画实现。
 ---
-<div class="wrap subpage">
-  <div class="page-bar"><h1>开源项目</h1><a class="btn neutral" href="https://github.com/apasserbyx?tab=repositories" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>全部仓库</a></div>
-  <p class="intro">从一个日常问题开始，试着用代码解决它。</p>
-  {% include projects.html %}
-  <section id="remote-projects" hidden>
-    <h2>最近更新的其他仓库</h2>
-    <div class="repo-list"></div>
+<link rel="stylesheet" href="/assets/apx-projects.css">
+<div class="px">
+  <div class="px-index">
+    <h1 class="cue">项目 <small>PROJECTS</small></h1>
+    <div class="px-list" aria-label="项目目录" role="navigation">
+      {% for item in page.exhibits %}
+      <a id="{{ item.id }}" data-tech="{{ item.tech }}" data-label="{{ item.label }}" data-desc="{{ item.desc }}" href="{% if item.id == 'finfirst' %}/finfirst/{% else %}https://github.com/apasserbyx/{{ item.id }}{% endif %}">{{ item.title }}</a>
+      {% endfor %}
+    </div>
+    <a class="px-more" href="https://github.com/apasserbyx?tab=repositories">GitHub 全部仓库 ↗</a>
+  </div>
+  <section class="px-stage" hidden aria-label="项目展示">
+    <div class="px-art" aria-hidden="true"></div>
+    <button class="px-open" aria-haspopup="dialog">
+      <span class="px-title"></span>
+      <span class="px-strip"></span>
+    </button>
+    <div class="px-controls">
+      <span aria-live="polite" aria-atomic="true"></span>
+      <button aria-label="上一项">←</button>
+      <button aria-label="下一项">→</button>
+      <button aria-haspopup="dialog">项目详情 ＋</button>
+    </div>
   </section>
+  <dialog class="px-panel" aria-labelledby="px-name">
+    <form method="dialog"><button aria-label="关闭项目详情">✕</button></form>
+    <h2 id="px-name"></h2>
+    <p></p>
+    <div></div>
+    <a>查看项目 ↗</a>
+  </dialog>
 </div>
+<script defer src="/assets/apx-projects.js"></script>

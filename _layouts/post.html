@@ -19,14 +19,8 @@ layout: default
   </div>
   <details id="toc" hidden><summary>文章目录</summary><ol></ol></details>
   <div class="prose">{{ content }}</div>
-  {% for tool in site.data.tools %}
-    {% if page.tool == tool.id %}
-    <a class="tool-row related-tool" href="/tools/{{ tool.id }}/">
-      <svg class="art" aria-hidden="true"><use href="#art-{{ tool.id }}"/></svg>
-      <div><h3>{{ tool.title }}</h3><p>{{ tool.short }}</p></div><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
-    </a>
-    {% endif %}
-  {% endfor %}
+  {% if page.previous %}<p><a href="{{ page.previous.url }}">上一篇　{{ page.previous.title | escape }}</a></p>{% endif %}
+  {% if page.next %}<p><a href="{{ page.next.url }}">下一篇　{{ page.next.title | escape }}</a></p>{% endif %}
   <div class="post-nav">
     <a class="subtle-link" href="/archive/">所有文章</a>
     <a class="subtle-link" target="_blank" rel="noopener" href="https://github.com/apasserbyx/apasserbyx.github.io/edit/main/{{ page.path | escape }}"><svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg>编辑文章</a>

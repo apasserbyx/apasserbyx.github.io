@@ -1,5 +1,5 @@
-title: Passerby · 漫游实验室
-description: 开发手记、AI 动画实验、生活随笔与打开就能用的创作工具。
+title: apasserbyx
+description: 编程笔记、游戏开发与开源项目。
 url: https://apasserbyx.github.io
 timezone: Asia/Shanghai
 markdown: kramdown
@@ -19,3 +19,8 @@ exclude:
   - Gemfile.lock
   - vendor
   - tests
+
+  - assets/focus.js
+  - assets/motion.js
+  - assets/image.js
+  - assets/postcard.js

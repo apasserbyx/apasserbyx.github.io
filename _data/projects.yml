@@ -3,24 +3,20 @@
   tech: Kotlin
   icon: focus
   about: Android 上的专注与习惯记录应用。支持正计时、番茄钟、定时提醒和打卡统计。
-  link: /tools/focus/
-  demo: 体验网页专注钟
 - name: picture-change
   repo: picture-change
   tech: Java
   icon: image
-  about: 一个用 Java 实现的图片格式转换小程序。可以对照网页版，看看两种环境如何处理图像。
-  link: /tools/image/
-  demo: 打开网页转换器
+  about: 一个用 Java 实现的图片格式转换小程序。
 - name: Ad-blocking
   repo: Ad-blocking
   tech: JavaScript
   icon: shield
   about: 支持自定义规则的 Chrome 广告拦截扩展。可以从弹窗、后台脚本和内容脚本读起。
-- name: Passerby
+- name: apasserbyx
   repo: apasserbyx.github.io
   tech: Jekyll
   icon: postcard
-  about: 漫游实验室的页面、Markdown 文章与浏览器工具。通过 GitHub Pages 构建与发布。
+  about: 个人开发博客的页面与 Markdown 文章。通过 GitHub Pages 构建与发布。
   link: /about/
   demo: 关于本站
