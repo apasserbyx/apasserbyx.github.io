@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - uses: ruby/setup-ruby@v1
@@ -17,7 +17,7 @@ jobs:
           ruby-version: '3.2'
       - run: |
           for file in assets/site.js assets/apx-*.js; do node --check "$file"; done
-          gem install jekyll -v 3.10.0 --no-document
+          gem install github-pages --no-document
           jekyll build
           python tests/check_build.py
       - name: Test desktop and mobile in Chrome
@@ -41,6 +41,8 @@ jobs:
                   assert page.locator('[data-apx-logo] path').count() >= 10
                   assert page.locator('.latest .line').count()
                   def check():
+                      page.wait_for_timeout(650)
+                      page.screenshot(path='preview/'+str(width)+'-'+(page.url.split('8080/')[1].split('#')[0].strip('/').replace('/','-') or 'home')+'.png')
                       print(width, page.url, page.title(), errors, flush=True)
                       assert not errors
                       assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
@@ -68,3 +70,9 @@ jobs:
                   page.close()
               browser.close()
           PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: studio-preview
+          path: preview/
+          retention-days: 14
