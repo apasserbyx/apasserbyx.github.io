@@ -13,7 +13,7 @@ from resolve_sources import same_title
 BASE=Path(__file__).resolve().parent
 BASELINE=BASE/'baseline_v1.json'
 AGG={'news.google.com','bing.com','www.bing.com','cn.bing.com'}
-REASONS=('readable','no_direct_link','not_supported','queued','title_mismatch','body_too_short',
+REASONS=('readable','no_direct_link','not_supported','queued','title_mismatch','body_too_short','body_not_extracted',
          'technical_error','restricted','robots_denied','robots_unavailable','no_candidate','ambiguous','date_mismatch',
          'publication_date_unknown','body_subject_mismatch','insufficient_detail','pending_check','duplicate_target')
 def timestamp(v):
@@ -104,7 +104,7 @@ def reason_for(d,c,target,eligible,read):
     if not eligible:return 'robots_denied' if (d.get('reason_code') or d.get('last_error_code') or c.get('reason_code'))=='robots_denied' else 'not_supported'
     if not timestamp(d.get('last_attempt_at')):return 'queued'
     reason=d.get('reason_code') or d.get('last_error_code')
-    mapping={'title_not_matched':'title_mismatch','restricted_page':'restricted','not_html':'not_supported','fetch_or_extract_failed':'technical_error','bad_detail_result':'technical_error'}
+    mapping={'no_public_body':'body_not_extracted','title_not_matched':'title_mismatch','restricted_page':'restricted','not_html':'not_supported','fetch_or_extract_failed':'technical_error','bad_detail_result':'technical_error'}
     # no_public_body and access_or_error_page are deliberately not assumed
     # to be short body or restriction, absent a positive classifier.
     reason=mapping.get(reason,reason)

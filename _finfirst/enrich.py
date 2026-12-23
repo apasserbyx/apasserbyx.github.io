@@ -216,7 +216,10 @@ def fetch_article(row,q,src,feed,on_http=None):
     if WALL.search(' '.join(doc.parts[:25])):raise ValueError('restricted_page')
     if not doc.parts or not candidates_have_body(doc.parts):
         fallback=ScopedParagraphs();fallback.feed(body);fallback.flush()
-        if not candidates_have_body(fallback.parts):raise ValueError('no_public_body')
+        if not candidates_have_body(fallback.parts):
+            short=[clean(p) for p in (fallback.parts or doc.parts) if p and not NOISE_P.search(p) and BODY_HINT.search(p)]
+            if short and sum(len(norm(p)) for p in short)<70:raise ValueError('body_too_short')
+            raise ValueError('no_public_body')
         doc.parts=fallback.parts
         if WALL.search(' '.join(doc.parts[:25])):raise ValueError('restricted_page')
     return doc,final
@@ -298,7 +301,7 @@ def attempt(row,q,src,feed,old,now,extractor=None,clock=None):
         return base
     except Exception as failure:
         # Source response/exception bodies never copied into public JSON.
-        known={'not_html','title_not_matched','access_or_error_page','restricted_page','no_public_body','bad_detail_result'}
+        known={'not_html','title_not_matched','access_or_error_page','restricted_page','no_public_body','body_too_short','bad_detail_result'}
         from resolve_sources import failure_reason
         code=str(failure) if type(failure) is ValueError and str(failure) in known else failure_reason(failure)
         if code not in known|{'technical_error','restricted','robots_unavailable','robots_denied'}:code='technical_error'

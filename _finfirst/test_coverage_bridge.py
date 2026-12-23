@@ -38,6 +38,14 @@ class Bridge(unittest.TestCase):
             rec=run(f,{},NOW,extractor=lambda *a:{'status':'insufficient','sections':[],'source_url':u})['records'][u]
         self.assertEqual(rec['read_verified_final_url'],u);self.assertGreaterEqual(rec['body_chars'],70)
         self.assertEqual(rec['article_type'],'publisher_article');self.assertIsNone(rec['first_detail_at'])
+    def test_short_relevant_body_is_separate_from_unparsed_page(self):
+        from coverage_metrics import reason_for
+        r=row();f=feed_for([r]);u=r[7];hdr='<title>'+r[3]+'</title>'
+        for paragraph, expected in [('金融主管部门发布试点通知。','body_too_short'),('未展开。','no_public_body')]:
+            with patch('enrich.get_public',return_value=((hdr+'<p>'+paragraph+'</p>').encode(),u,HEAD)):
+                rec=run(f,{},NOW,extractor=detail)['records'][u]
+            self.assertEqual(rec['last_error_code'],expected)
+            self.assertEqual(reason_for(rec,{},u,True,False),'body_not_extracted' if expected=='no_public_body' else expected)
     def test_source_access_failure_is_not_short_body(self):
         from resolve_sources import ReadFailure
         r=row();f=feed_for([r]);u=r[7]
