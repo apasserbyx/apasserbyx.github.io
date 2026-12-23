@@ -45,7 +45,7 @@
   let active = false
 
   function play() {
-    if (active || reduced.matches || !Element.prototype.animate || !window.HTMLDialogElement) return
+    if (active || reduced.matches || !window.HTMLDialogElement) return
     const frame = document.createElement('dialog')
     frame.setAttribute('aria-label', 'apasserbyx 开场动画')
     frame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:0;overflow:hidden;background:#fff;color:#101010;cursor:pointer'
@@ -60,9 +60,10 @@
     frame.append(logo, caption, skip)
     document.body.append(frame)
 
-    let timer
+    let timer, raf
     function finish() {
       clearTimeout(timer)
+      cancelAnimationFrame(raf)
       window.removeEventListener('pagehide', finish)
       window.removeEventListener('resize', finish)
       reduced.removeEventListener('change', finish)
@@ -90,58 +91,106 @@
       const label = align && document.querySelector('.wordmark p')?.getBoundingClientRect()
       Object.assign(caption.style, { left:left+'px', top:(label ? label.top : top+width*.17)+'px', width:width+'px' })
 
-      // Sample smooth trajectories once. The browser interpolates between
-      // samples on the document timeline, independent of display refresh rate.
-      const ink = ['#00bdd4', '#ee0082', '#f6cb00']
-      const clamp = x => Math.min(1, Math.max(0, x))
-      const smooth = x => { x = clamp(x); return x*x*(3-2*x) }
-      const duration = 2920
-      const animations = []
-      Array.from(logo.children).forEach((group, index) => {
-        Array.from(group.children).forEach((part, j) => {
-          const phase = index * 1.14 + j * 2.42
-          const side = Math.cos(phase)
-          const sign = Math.sin(phase) < 0 ? -1 : 1
-          const delay = 45 + index * 34 + j * 53
-          const release = 1210 + index * 26 + j * 36
-          part.style.transformBox = 'fill-box'
-          part.style.transformOrigin = 'center'
-          part.style.strokeDasharray = '1 1'
-          const frames = Array.from({length:147}, (_, k) => {
-            const ms = k * 20
-            const u = clamp((ms - delay) / (690 + j * 45))
-            const drift = (1 - smooth(u)) * Math.cos(u * 2)
-            const v = clamp((ms - release) / (1120 + j * 60))
-            // A wave crosses the word. Tangential motion continues through
-            // the apex, then a small damped overshoot settles each stroke.
-            const envelope = Math.sin(Math.PI * v) ** 2
-            const lift = envelope * Math.sin(1.36 * Math.PI * v)
-            const arc = envelope * Math.cos(Math.PI * v)
-            const x = -13 * drift + 19 * side * lift + 24 * sign * arc
-            const y = sign * (17 * drift + (19 + 14 * Math.abs(side)) * lift) - 9 * side * arc
-            const angle = sign * (38 * drift + (58 + 36 * side) * lift + 28 * arc)
-            return {
-              transform: 'translate('+x.toFixed(3)+'px,'+y.toFixed(3)+'px) rotate('+angle.toFixed(3)+'deg)',
-              opacity: smooth(u * 4),
-              strokeDashoffset: String(1 - smooth(u * 1.18))
+      // B: split the current glyphs into equal-length portions of the ribbon.
+      const {sin,cos,PI,hypot} = Math
+      const smooth = x => {
+        x = Math.max(0, Math.min(x, 1))
+        return x*x*(3-2*x)
+      }
+      const curve = a => [283*sin(a),49*sin(2*a)]
+      const samples = Array.from({length:41}, (_,i) => i/40)
+      const byX = (a,b) => a.reduce((s,p)=>s+p[0],0)-b.reduce((s,p)=>s+p[0],0)
+      const word = Array.from(logo.children).flatMap((group,i) =>
+        Array.from(group.children, path => {
+          const len = path.getTotalLength()
+          return samples.map(u => {
+            const p = path.getPointAtLength(u*len)
+            return [p.x+60*i-290,p.y-37]
+          })
+        })).sort(byX)
+      const arc = [0], step = 2*PI/4096
+      for (let i=1;i<=4096;i++) {
+        const [x,y] = curve(i*step), [a,b] = curve((i-1)*step)
+        arc.push(arc[i-1]+hypot(x-a,y-b))
+      }
+      let idx = 1
+      const segments = word.map((_,k)=>samples.map(u=>{
+        const distance = (k+.018+.964*u)/word.length*arc[4096]
+        while (arc[idx]<distance) idx++
+        const a = step*(idx-1+(distance-arc[idx-1])/(arc[idx]-arc[idx-1]))
+        return [...curve(a),a]
+      })).sort(byX)
+      segments.forEach((seg,k)=>{
+        const [x,y]=seg[0], w=word[k]
+        if(hypot(w[0][0]-x,w[0][1]-y)>hypot(w[40][0]-x,w[40][1]-y)) w.reverse()
+      })
+      const canvas = document.createElement('canvas')
+      const scale = Math.min(4,width/590*devicePixelRatio*1.5)
+      canvas.width = Math.ceil(680*scale)
+      canvas.height = Math.ceil(220*scale)
+      const ctx = canvas.getContext('2d')
+      Object.assign(canvas.style,{position:'absolute',left:(left-width*45/590)+'px',
+        top:(top-width*73/590)+'px',width:width*680/590+'px',height:width*220/590+'px'})
+      logo.after(canvas)
+      logo.style.visibility='hidden'
+      ctx.setTransform(scale,0,0,scale,canvas.width/2,canvas.height/2)
+      ctx.lineJoin='round'
+      const colors=['#00c9e4','#fa0084','#ffdb00']
+      function draw(points,color,fill=false){
+        ctx.beginPath()
+        for(const [x,y] of points) ctx.lineTo(x,y)
+        if(fill){ctx.fillStyle=color;ctx.fill()}
+        else{ctx.strokeStyle=color;ctx.stroke()}
+      }
+      const start=performance.now()
+      function tick(now){
+        const t=Math.max(0,(now-start)/1000)
+        if(t>=2.8){finish();return}
+        frame.style.opacity=1-smooth((t-2.58)/.22)
+        caption.style.opacity=smooth((t-.3)/.28)
+        if(t>=2.54){
+          canvas.hidden=true
+          logo.style.visibility='visible'
+        } else {
+          ctx.clearRect(-350,-120,700,240)
+          const b=smooth((t-.86)/.35)*(1-smooth((t-1.37)/.36))
+          ctx.lineWidth=3.3-1.2*b
+          segments.forEach((seg,k)=>{
+            const h=smooth((t-.03-.013*Math.abs(k-12))/.39)
+            if(!h)return
+            const q=smooth((t-.69-.006*k)/.38)*(1-smooth((t-1.96-.006*(24-k))/.43))
+            const swing=sin(q*PI)*sin(4*k+q*2)
+            const w=word[k], center=w.reduce((s,p)=>s+p[0],0)/w.length
+            const front=[], back=[], patch=[]
+            seg.forEach(([x,y,a],i)=>{
+              const u=samples[i]
+              const px=(h*w[i][0]+(1-h)*(center+14*(u-.5)))*(1-q)+q*x+9*swing
+              const py=h*w[i][1]*(1-q)+q*y+17*swing
+              const d=b*cos(a/2+3*(t-1.2)), dx=d*8*sin(a),dy=d*19
+              front.push([px+dx,py+dy])
+              back.push([px-dx,py-dy])
+              patch.push([px-u*dx,py-u*dy])
+            })
+            const c=[3,12,20].indexOf(k)
+            if(c>=0 && b>.03) draw(front.concat(patch.reverse()),colors[c],true)
+            draw(front,'#101010')
+            if(b>0)draw(back,'#101010')
+            if(q>.1 && q<.92 && k%4===1){
+              const [x,y]=front[20]
+              draw([front[0],front[20],[x+9*sin(q*PI),y+12*sin(q*PI)]],colors[k%3],true)
             }
           })
-          animations.push(part.animate(frames, {duration, fill:'both'}))
-          if (j === 0 && index % 4 !== 1) {
-            animations.push(part.animate([
-              {stroke:'#101010'}, {stroke:ink[index % 3],offset:.44}, {stroke:'#101010'}
-            ], {delay:release+130, duration:605, easing:'ease-in-out'}))
-          }
-        })
-      })
-      animations.push(caption.animate([
-        {opacity:0, transform:'translateY(6px)'}, {opacity:1, transform:'translateY(0)'}
-      ], {delay:770, duration:600, easing:'cubic-bezier(.22,.68,.32,1)', fill:'both'}))
-      const fade = frame.animate([{opacity:1},{opacity:0}], {delay:2980,duration:430,easing:'ease-in-out',fill:'forwards'})
-      fade.onfinish = finish
-      animations.push(fade)
-      const origin = document.timeline.currentTime
-      if (origin != null) animations.forEach(a => { a.startTime = origin })
+          if(t>1.05 && t<2.04)colors.forEach((color,i)=>{
+            draw(samples.map(u=>{
+              const a=(t-1.15)*3.4+i*2.094+u*.29*smooth((t-1.05)/.25)*smooth((2.04-t)/.15)
+              const [x,y]=curve(a), d=b*cos(a/2+3*(t-1.2))
+              return [x+d*8*sin(a),y+d*19]
+            }),color)
+          })
+        }
+        raf=requestAnimationFrame(tick)
+      }
+      tick(start)
     } catch {
       finish()
     }
