@@ -1,0 +1,43 @@
+name: Refresh public project metadata
+on:
+  schedule:
+    - cron: '27 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: public-project-snapshot
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - name: Collect public projects only
+        run: |
+          python - <<'PY'
+          import json, pathlib, urllib.request
+          items = []
+          for page in range(1, 11):
+              with urllib.request.urlopen(f'https://api.github.com/users/apasserbyx/repos?type=owner&per_page=100&page={page}', timeout=15) as res:
+                  batch = json.load(res)
+              for r in batch:
+                  if r['private'] or r['archived'] or r['fork'] or r['disabled'] or 'blog-hidden' in r['topics']:
+                      continue
+                  if r['name'] in ('apasserbyx.github.io', 'apasserbyx', 'desktop-tutorial', 'pratice') or r['name'].startswith('skills-'):
+                      continue
+                  items.append({k:r[k] for k in ('name','language','description','pushed_at','stargazers_count','size')})
+              if len(batch) < 100:
+                  break
+          items.sort(key=lambda r:r['pushed_at'] or '', reverse=True)
+          pathlib.Path('assets/repos.json').write_text(json.dumps(items, ensure_ascii=False, indent=2)+'\n')
+          PY
+      - name: Save changed snapshot
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/repos.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Refresh public project metadata"
+            git push origin HEAD:main
+          fi
