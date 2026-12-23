@@ -13,7 +13,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
       - run: python3 _finfirst/collect.py
       - run: |
           git config user.name "github-actions[bot]"
@@ -21,5 +23,9 @@ jobs:
           git add finfirst/feed.json
           git diff --cached --quiet && exit 0
           git commit -m "Refresh FinFirst source index"
-          git pull --rebase origin main
-          git push
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            git push && exit 0
+            sleep 5
+          done
+          exit 1
