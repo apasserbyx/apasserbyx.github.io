@@ -6,7 +6,8 @@
       "mof.gov.cn"
     ],
     "indexes": [
-      "https://www.mof.gov.cn/zhengwuxinxi/xinwenlianbo/"
+      "https://www.mof.gov.cn/zhengwuxinxi/xinwenlianbo/",
+      "https://www.mof.gov.cn/zhengwuxinxi/zhengcefabu/"
     ]
   },
   {
@@ -35,6 +36,9 @@
     "category": "中央机构",
     "domains": [
       "ndrc.gov.cn"
+    ],
+    "indexes": [
+      "https://www.ndrc.gov.cn/xxgk/zcfb/tz/"
     ]
   },
   {

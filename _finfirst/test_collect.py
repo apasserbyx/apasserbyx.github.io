@@ -1,6 +1,8 @@
 import unittest, xml.etree.ElementTree as ET
 from datetime import datetime
 from unittest.mock import patch
+from tempfile import TemporaryDirectory
+import sys
 from collect import *
 NOW=datetime.fromisoformat('2026-12-23T12:00:00+08:00')
 T='全国首笔金融创新贷款在本地落地'
@@ -112,6 +114,48 @@ class Intake(unittest.TestCase):
         nextrow=r.copy();nextrow[2]='2026-12-24';nextq=dict(q,publication_date='2026-12-24',document_date=None)
         rr,qq=preserve_date(r,q,nextrow,nextq)
         self.assertEqual(rr[2],'2026-12-23');self.assertEqual(qq['publication_date'],'2026-12-23');self.assertEqual(qq['document_date'],'2026-12-09');self.assertIsNone(qq['updated_date'])
+    def test_health_partial_and_prior_failures(self):
+        src=source_for('https://jrj.sh.gov.cn/ZXYW178/index.html')
+        jobs=[('https://jrj.sh.gov.cn/ZXYW178/index.html','INDEX',src),('query site:sh.gov.cn','Google',src)]
+        h=initialize_health(jobs,{},True)
+        d,g=[h[channel_for(job)['id']] for job in jobs]
+        record_channel(d,NOW,False);record_channel(g,NOW,True,5,1)
+        total=group_channels(list(h.values()));self.assertEqual(total['status'],'partial');self.assertEqual(total['verified'],0)
+        ss=next(x for x in sources_from_health(h) if x['name']==src['name']);self.assertEqual(ss['direct']['status'],'error');self.assertEqual(ss['discovery']['status'],'ok')
+        n=initialize_health(jobs,{'channels':list(h.values())},True);d2=n[d['id']]
+        self.assertEqual(d2['status'],'not_checked');self.assertEqual(d2['consecutive_failures'],1)
+        self.assertIsNone(d2['last_success_at']);record_channel(d2,NOW,False);self.assertEqual(d2['consecutive_failures'],2)
+        record_channel(d2,NOW,True,3,0);self.assertEqual(d2['consecutive_failures'],0);self.assertEqual(d2['last_success_at'],NOW.isoformat())
+    def test_all_failure_keeps_snapshot(self):
+        r,q=parse(item(),'Google',None,NOW)
+        old={'rows':[r],'quality':{r[7]:q},'checked':'2026-12-22 08:00','feeds':2,'scanned':10,'aliases':{'old':'new'},'related':{}}
+        job=('test','Google',None)
+        with TemporaryDirectory() as tmp:
+            file=Path(tmp)/'feed.json';file.write_text(json.dumps(old),encoding='utf8')
+            with patch('collect.jobs',return_value=iter([job])),patch('collect.read',return_value=(job,[],'error',0)),patch.object(sys,'argv',['collect.py','--file',str(file)]):
+                main()
+            result=json.loads(file.read_text())
+            for k,v in old.items():self.assertEqual(result[k],v)
+            self.assertEqual(result['scan']['status'],'failed');self.assertEqual(result['scan']['failed'],1)
+            invalid=Path(tmp)/'invalid.json';invalid.write_text('{}')
+            with patch('collect.jobs',return_value=iter([job])),patch('collect.read',return_value=(job,[],'error',0)),patch.object(sys,'argv',['collect.py','--file',str(invalid)]):
+                with self.assertRaises(RuntimeError):main()
+            self.assertEqual(invalid.read_text(),'{}')
+    def test_exact_reviewed_alias_and_provenance(self):
+        stage=json.loads((BASE/'verified_cases.json').read_text(encoding='utf8'))
+        a,b=next(iter(stage['exact_aliases'].items()));r=next(x for x in stage['rows'] if x[7]==b)
+        g=r.copy();g[7]=a;g[2]='2026-12-23';g[3]='unrelated title only curated exact URL resolves identity'
+        q={a:legacy_quality(g),b:stage['quality'][b]}
+        rows,_,aliases,related=apply_reviewed_aliases([g,r],q,stage)
+        self.assertEqual(rows,[r]);self.assertEqual(aliases[a],b);self.assertEqual(related[b][0][2],'2026-12-23')
+    def test_official_policy_index_bounded(self):
+        src=source_for('https://www.ndrc.gov.cn/xxgk/zcfb/tz/')
+        ix=PublicIndex('https://www.ndrc.gov.cn/xxgk/zcfb/tz/',src)
+        ix.feed('<a href="/xxgk/zcfb/tz/202612/t20261223_1410783.html">关于开展数据赋能服务业扩能提质行动的通知</a><a href="/xxgk/zcfb/tz/202612/t20261222_1111111.html">一篇其他内容文章标题仅可计数</a>')
+        self.assertEqual(ix.candidates,2);self.assertEqual(len(ix.items),1)
+        r,q=parse(ix.items[0],'INDEX',src,NOW);self.assertEqual(r[1],'政策（待核）');self.assertEqual(q['content_type'],'case_report')
+    def test_attachment_filename_is_not_summary(self):
+        self.assertFalse(meaningful('《关于完善民营企业参与国家重大项目建设长效机制的实施方案》.pdf附件，见通知正文。','关于印发方案的通知'))
     def test_date(self):
         self.assertIsNone(parse(item(date='Wed, 01 Dec 2021 01:00:00 GMT'),'Google',None,NOW))
 if __name__=='__main__':unittest.main()

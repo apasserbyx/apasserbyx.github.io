@@ -5,7 +5,7 @@ from email.utils import parsedate_to_datetime
 from datetime import datetime, timezone, timedelta
 from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
-import argparse, os
+import argparse, os, hashlib
 TZ = timezone(timedelta(hours=8))
 BASE = Path(__file__).resolve().parent
 FILE = BASE.parent / 'finfirst/feed.json'
@@ -36,18 +36,19 @@ def source_for(link):
 def link_status(link):
     h=host_of(link)
     return 'aggregator' if h in AGG_DOMAINS else ('publisher_unverified' if source_for(link) else 'unknown')
-def classify(t):
+def classify(t,policy=False):
     m=re.search(CLAIMS,t)
-    if not m:return None
-    if re.search('财政|税收|税务|预算|政府采购|专项债|补贴',t):cat='财政'
+    official_policy=policy and bool(re.search(r'通知|公告|实施方案|指导意见|管理办法|政策',t))
+    if not m and not official_policy:return None
+    if re.search('财政|税收|税务|预算|政府采购|专项债|补贴|政府会计|消费税',t):cat='财政'
     elif re.search('金融|保险|银行|贷款|信贷|债券|科创债|融资|基金|资本市场|担保|证券|支付|保单|人民币|信托|外汇|理财|资产|期货',t):cat='金融'
-    elif re.search('经济|消费|产业|外贸|贸易|跨境|电商|投资|营商环境|物流|流通|出口|进口|商贸|自由贸易|自贸|市场准入|内需|供应链',t):cat='经济'
+    elif re.search('经济|消费|产业|外贸|贸易|跨境|电商|投资|营商环境|物流|流通|出口|进口|商贸|自由贸易|自贸|市场准入|内需|供应链|服务业|民营企业',t):cat='经济'
     else:return None
-    return cat,m.group()+ ('（范围待核）' if m.group() in ('首单','首笔','首例') else '')
+    return cat,(m.group()+ ('（范围待核）' if m.group() in ('首单','首笔','首例') else '')) if m else '政策（待核）'
 def meaningful(text,title):
     text=clean(text)
     if len(text)<30 or key(text).startswith(key(title)) or key(text)==key(title):return False
-    if re.search('点击|登录|订阅|记者联系|版权所有|网站地图|首创的业务范围|实施机构和落地条件|关注试点地区|暂无|标题导读|自动收录|来源：.{0,10}网$',text):return False
+    if re.search(r'点击|登录|订阅|记者联系|版权所有|网站地图|首创的业务范围|实施机构和落地条件|关注试点地区|暂无|标题导读|自动收录|来源：.{0,10}网$|\.(?:pdf|ofd|docx?|xlsx?|zip)(?![a-zA-Z0-9])',text,re.I):return False
     return bool(re.search('[。；，,.!?：]',text))
 def legacy_quality(r):
     s=source_for(r[7]);q=link_status(r[7])
@@ -131,15 +132,17 @@ def read(job):
         content,final,headers=get_public(link,permit)
         if name=='INDEX':
             index=PublicIndex(final,s);index.feed(content.decode(headers.get_content_charset() or 'utf8',errors='replace'))
-            return job,[(item,name,s) for item in index.items],None
+            if not index.candidates:raise ValueError('no dated article links parsed')
+            return job,[(item,name,s) for item in index.items],None,index.candidates
         root=ET.fromstring(content)
         if root.find('channel') is None:raise ValueError('not an RSS feed')
-        return job,[(item,name,s) for item in root.findall('.//item')],None
-    except Exception as e:return job,[],str(e)[:100]
+        items=root.findall('.//item')
+        return job,[(item,name,s) for item in items],None,len(items)
+    except Exception:return job,[],'unavailable_or_unparseable',0
 class PublicIndex(HTMLParser):
     # Use only a known index and dated article href; no pagination, no crawling links.
     def __init__(self,base,source):
-        super().__init__(convert_charrefs=True);self.base=base;self.source=source;self.items=[];self.href=None;self.buf=[];self.seen=set()
+        super().__init__(convert_charrefs=True);self.base=base;self.source=source;self.items=[];self.href=None;self.buf=[];self.seen=set();self.candidates=0
     def handle_starttag(self,tag,attrs):
         if tag=='a':self.href=dict(attrs).get('href');self.buf=[]
     def handle_data(self,data):
@@ -149,11 +152,12 @@ class PublicIndex(HTMLParser):
         link=url.urljoin(self.base,self.href);title=clean(''.join(self.buf));self.href=None
         display_date=re.search(r'\[(20[0-9]{2})-([01][0-9])-([0-3][0-9])\]$',title)
         date=display_date or re.search(r'(20[0-9]{2})[-/]?([01][0-9])[-/]?([0-3][0-9])',url.urlsplit(link).path)
-        if not date or source_for(link)!=self.source or link in self.seen or not classify(title) or not (12<=len(title)<=180):return
+        if not date or source_for(link)!=self.source or link in self.seen or not (12<=len(title)<=180):return
         try:
             dt=datetime(int(date[1]),int(date[2]),int(date[3]),tzinfo=TZ)
         except ValueError:return
-        self.seen.add(link)
+        self.seen.add(link);self.candidates+=1
+        if not classify(title,policy=self.source['category'] in ('中央机构','地方政府')):return
         item=ET.Element('item')
         for k,v in {'title':title,'link':link,'pubDate':dt.strftime('%a, %d %b %Y %H:%M:%S %z'),'source':self.source['name']}.items():ET.SubElement(item,k).text=v
         ET.SubElement(item,'finfirstDateEvidence').text='index_visible_date' if display_date else 'url_path_date'
@@ -164,7 +168,7 @@ def parse(item,name,s,now):
     if name=='Bing':
         target=url.parse_qs(url.urlsplit(link).query).get('url',[''])[0]
         if host_of(target):link=target
-    result=classify(t)
+    result=classify(t,policy=name=='INDEX' and s is not None and s['category'] in ('中央机构','地方政府'))
     if not result or not host_of(link):return
     cat,claim=result
     dt=parsedate_to_datetime(item.findtext('pubDate'))
@@ -218,6 +222,8 @@ def enrich(r,q,now):
         if not kt or not kt2 or not (kt in kt2 or kt2 in kt or kt[:20] in kt2):return r,q
         # Require actual article-like paragraph and title match; avoid home/login/error/splash.
         paragraphs=[x for x in document.parts if meaningful(x,r[3]) and len(x)>=36]
+        notice_line=next((x for x in document.parts[:24] if len(x)>=20 and re.search('现予印发|现印发给你们|请认真贯彻执行',x) and not re.search(r'\.(?:pdf|ofd|docx?)',x,re.I)),None) if src['category'] in ('中央机构','地方政府') else None
+        if notice_line and not paragraphs:paragraphs=[notice_line]
         if not paragraphs or re.search('登录|访问受限|错误页面|验证码|请开启JavaScript',document.title):return r,q
         excerpt=next((x for x in [document.description]+paragraphs[:6] if meaningful(x,r[3]) and re.search('金融|财政|经济|银行|债券|贷款|融资|试点|首单|首笔|首个|首创|保险|投资|税|企业|政策',x)),None)
         q.update(link_status='direct_verified',checked_at=now.isoformat(),source_category=src['category'],evidence='来源网页标题与正文段落核对成功')
@@ -226,7 +232,7 @@ def enrich(r,q,now):
             published=next(iter(pubdays));r=list(r);r[2]=published
             q.update(date_status='confirmed',date_kind='publication',publication_date=published,date_evidence='来源页明示 publication metadata')
         # Only classify policy documents when official publisher and explicit issuance both exist.
-        if src['category'] in ('中央机构','地方政府') and re.search(r'^关于.{3,}的通知$|^(?:.{2,12})?关于印发.{3,}(?:通知|办法|方案)$',r[3]) and any(re.search('现印发给你们|请认真贯彻执行|自.{0,20}起施行',p) for p in paragraphs[:12]):
+        if src['category'] in ('中央机构','地方政府') and re.search(r'^关于.{3,}的通知(?:[（(].*[）)])?$|^(?:.{2,12})?关于印发.{3,}(?:通知|办法|方案)(?:[（(].*[）)])?$',r[3]) and (notice_line or any(re.search('现印发给你们|请认真贯彻执行|自.{0,20}起施行',p) for p in paragraphs[:12])):
             q.update(content_type='policy_document',policy_evidence='官方发布者，标题及正文明确通知/规范性文件发布；不代表有效性认定')
         elif re.search('政策解读|政策说明|答记者问',r[3]) and src['category'] in ('中央机构','地方政府'):
             q.update(content_type='policy_explainer',policy_evidence='官方页面标题明示政策解读/说明')
@@ -281,8 +287,10 @@ def apply_reviewed_aliases(rows,quality,curated,old_aliases=None):
         target=None
         # Alias only unreviewed aggregator URLs; never merge independent source pages.
         if link_status(link)=='aggregator' and quality.get(link,{}).get('summary_status')!='source_excerpt':
+            explicit=curated.get('exact_aliases',{}).get(link)
+            if explicit in byurl and explicit in present and quality.get(explicit,{}).get('link_status')=='direct_verified':target=explicit
             for dest,pattern in curated.get('alias_patterns',{}).items():
-                if dest not in byurl or dest not in present or not re.search(pattern,r[3]):continue
+                if target or dest not in byurl or dest not in present or not re.search(pattern,r[3]):continue
                 try:days=abs((datetime.fromisoformat(r[2])-datetime.fromisoformat(byurl[dest][2])).days)
                 except ValueError:continue
                 if days<=min(7,curated.get('alias_date_window_days',3)):
@@ -292,39 +300,115 @@ def apply_reviewed_aliases(rows,quality,curated,old_aliases=None):
             related.setdefault(target,[]).append(r)
         else:kept.append(r)
     return kept,{r[7]:quality[r[7]] for r in kept},aliases,related
+METRICS=('attempted','succeeded','failed','candidates','matched','verified')
+def channel_for(job):
+    term,transport,src=job;source_name=src['name'] if src else None
+    kind='direct' if transport in ('INDEX','RSS','DETAIL') else 'discovery'
+    # Stable strategy identifiers; never publish raw query values or error bodies.
+    label=(term if transport in ('INDEX','RSS') else (source_name+' 范围检索' if source_name and transport!='DETAIL' else term.split(' (')[0] if not source_name else '公开文章正文核验'))
+    ident=hashlib.sha256((transport+'|'+(source_name or '')+'|'+str(label)).encode('utf8')).hexdigest()[:20]
+    return dict(id=ident,source_name=source_name,kind=kind,transport=transport,label=label)
+def initialize_health(schedule, previous, active):
+    prior={x['id']:x for x in previous.get('channels',[]) if isinstance(x,dict) and 'id' in x}
+    out={}
+    for job in schedule:
+        ch=channel_for(job);old=prior.get(ch['id'],{})
+        ch.update({k:0 for k in METRICS},status='not_checked',last_attempt_at=old.get('last_attempt_at'),last_success_at=old.get('last_success_at'),consecutive_failures=int(old.get('consecutive_failures',0)))
+        if not active and old:ch.update(old)
+        out[ch['id']]=ch
+    return out
+def record_channel(ch,now,success,candidates=0,matched=0,verified=0):
+    ch['attempted']+=1;ch['succeeded']+=int(success);ch['failed']+=int(not success);ch['candidates']+=candidates
+    ch['matched']+=matched;ch['verified']+=verified;ch['last_attempt_at']=now.isoformat()
+    if success:ch.update(last_success_at=now.isoformat(),consecutive_failures=0)
+    else:ch['consecutive_failures']+=1
+    ch['status']=('partial' if ch['succeeded'] and ch['failed'] else 'ok' if ch['succeeded'] else 'error')
+def group_channels(channels):
+    g={metric:sum(c.get(metric,0) for c in channels) for metric in METRICS}
+    g['status']='partial' if g['succeeded'] and g['failed'] else 'ok' if g['succeeded'] else 'error' if g['failed'] else 'not_checked'
+    g['last_success_at']=max((c['last_success_at'] for c in channels if c.get('last_success_at')),default=None)
+    g['last_attempt_at']=max((c['last_attempt_at'] for c in channels if c.get('last_attempt_at')),default=None)
+    g['consecutive_failures']=max((c['consecutive_failures'] for c in channels),default=0)
+    return g
+def sources_from_health(health):
+    result=[]
+    for s in SOURCE_REGISTRY:
+        own=[x for x in health.values() if x.get('source_name')==s['name']]
+        direct=group_channels([x for x in own if x['kind']=='direct'])
+        discovery=group_channels([x for x in own if x['kind']=='discovery'])
+        total=group_channels(own)
+        st=dict(name=s['name'],category=s['category'],enabled=True,direct=direct,discovery=discovery,checked_at=total['last_attempt_at'],status=total['status'])
+        for transport in ('Google','Bing','RSS','INDEX','DETAIL'):
+            chosen=[x for x in own if x['transport']==transport]
+            if chosen:st[transport.lower()+'_status']=group_channels(chosen)['status']
+        result.append(st)
+    return result
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('--file',type=Path,default=FILE);ap.add_argument('--migrate-only',action='store_true');ap.add_argument('--quick',action='store_true');args=ap.parse_args()
     now=datetime.now(TZ);file=args.file
     old=json.loads(file.read_text(encoding='utf8')) if file.exists() else {}
-    source_states={s['name']:dict(name=s['name'],category=s['category'],enabled=True,status='not_checked',checked_at=None) for s in SOURCE_REGISTRY}
     found=[];ok=0;scanned=0;failures=0
+    schedule=list(jobs())
+    detail_jobs=[('detail','DETAIL',src) for src in SOURCE_REGISTRY]
+    health=initialize_health(schedule+detail_jobs,old.get('health',{}),active=not args.migrate_only)
     if not args.migrate_only:
-        schedule=list(jobs())
         if args.quick:schedule=[x for x in schedule if x[1] in ('RSS','INDEX')]+[x for x in schedule if x[1]=='Bing'][:3]
         with ThreadPoolExecutor(4) as pool:
             results=list(pool.map(read,schedule))
-        for job,items,error in results:
-            _,name,s=job
+        old_quality=old.get('quality',{});old_aliases=old.get('aliases',{})
+        source_job=[]
+        known_urls={r[7] for r in old.get('rows',[])}|set(old_aliases)
+        known_titles={key(r[3]) for r in old.get('rows',[])}
+        new_seen=set()
+        for job,items,error,candidate_count in results:
             if error:failures+=1
-            else:ok+=1;scanned+=len(items)
-            if s:
-                st=source_states[s['name']]
-                st[name.lower()+'_status']='error' if error else 'ok'
-                st.update(status='publisher_reached' if name in ('INDEX','RSS') and not error else ('discovery_reached' if not error and st['status']!='publisher_reached' else st['status'] if st['status']=='publisher_reached' else 'error'),checked_at=now.isoformat())
+            else:ok+=1;scanned+=candidate_count
+            matches=0;new_matches=0
             for item,n,ss in items:
                 try:record=parse(item,n,ss,now)
                 except (TypeError,ValueError,OverflowError,AttributeError):continue
-                if record:found.append(record)
-        if not ok or not scanned:
-            raise RuntimeError('No articles returned; prior index retained')
-        # At most eight direct article checks, one per publisher, to avoid hammering.
-        seen=set();eligible=[]
+                if record:
+                    found.append(record);source_job.append(channel_for(job)['id']);matches+=1
+                    row,quality=record
+                    if row[7] not in known_urls and key(row[3]) not in known_titles and key(row[3]) not in new_seen:
+                        new_seen.add(key(row[3]));new_matches+=1
+            record_channel(health[channel_for(job)['id']],now,not error,candidate_count,matches)
+            health[channel_for(job)['id']]['new_matches']=new_matches
+        # Retry a small number of old pending direct publisher candidates in addition to today's matching results.
+        # At most eight direct article attempts, one per publisher. Never re-check already verified URLs.
+        eligible=[];seen=set();known=set()
         for i,(r,q) in enumerate(found):
-            s=source_for(r[7])
-            if s and s['name'] not in seen and len(eligible)<8:
-                seen.add(s['name']);eligible.append(i)
-        for i in eligible:found[i]=enrich(*found[i],now)
+            src=source_for(r[7])
+            if src and src['name'] not in seen and r[7] not in old_aliases and old_quality.get(r[7],{}).get('link_status')!='direct_verified' and len(eligible)<8:
+                seen.add(src['name']);known.add(r[7]);eligible.append((i,r,q,src))
+        if ok:
+            for r in old.get('rows',[]):
+                src=source_for(r[7]);q=old_quality.get(r[7],legacy_quality(r))
+                if not src or src['name'] in seen or r[7] in known or r[7] in old_aliases or q.get('link_status')=='direct_verified' or len(eligible)>=8:continue
+                seen.add(src['name']);eligible.append((None,r,q,src))
+        for i,r,q,src in eligible:
+            r2,q2=enrich(r,dict(q),now)
+            verified=q2['link_status']=='direct_verified'
+            ch=health[channel_for(('detail','DETAIL',src))['id']]
+            record_channel(ch,now,verified,1,1, int(verified))
+            if i is not None:
+                found[i]=(r2,q2)
+                # Originating discovery/list channel may gain evidence, but only DETAIL is direct publisher access.
+                health[source_job[i]]['verified']+=int(verified)
+            elif verified:found.append((r2,q2))
     matched_auto=len(found)
+    # All discovery/list jobs failed. Retain previous rows, quality, aliases and checked
+    # without remerging or mutating the article set. No usable prior snapshot => fail closed.
+    if not args.migrate_only and not ok:
+        valid=old.get('rows')
+        if not isinstance(valid,list) or not valid or any(not isinstance(r,list) or len(r)!=8 or not host_of(r[7]) for r in valid):
+            raise RuntimeError('No usable prior index; all collection channels failed')
+        total=group_channels(list(health.values()))
+        result=dict(old,sources=sources_from_health(health),schema_version=4,health=dict(as_of=now.isoformat(),channels=list(health.values())),
+                    scan=dict(status='failed',attempted_at=now.isoformat(),attempted=total['attempted'],succeeded=0,failed=total['failed'],items=0,matched=0,reviewed_seeded=0,verified=0))
+        temp=file.with_suffix(file.suffix+'.tmp');temp.write_text(json.dumps(result,ensure_ascii=False,separators=(',',':')),encoding='utf8');os.replace(temp,file)
+        print('all collection channels failed; preserved article snapshot and recorded failure')
+        return
     # Independently reviewed cases are retained on every run.
     curated=BASE/'verified_cases.json';c={}
     if curated.exists():
@@ -332,11 +416,25 @@ def main():
         found+=list((r,c['quality'][r[7]]) for r in c.get('rows',[]) if r[7] in c.get('quality',{}))
     rows,quality=merge(old,found,now)
     rows,quality,aliases,related=apply_reviewed_aliases(rows,quality,c,old.get('aliases',{}))
+    # A same-title merge can replace an aggregator before aliasing. Preserve that old
+    # exact URL as a favourite migration and original report-date record anyway.
+    current={r[7] for r in rows}
+    old_byurl={r[7]:r for r in old.get('rows',[])}
+    for src,dest in c.get('exact_aliases',{}).items():
+        if link_status(src)=='aggregator' and dest in current and quality[dest]['link_status']=='direct_verified':
+            aliases[src]=dest
+            if src in old_byurl:related.setdefault(dest,[]).append(old_byurl[src])
+    alias_provenance=dict(old.get('alias_provenance',{}))
+    alias_provenance.update({src:meta for src,meta in c.get('alias_provenance',{}).items() if src in aliases})
     for dest,old_related in old.get('related',{}).items():
         merged={r[7]:r for r in old_related+related.get(dest,[])}
         related[dest]=list(merged.values())
-    result=dict(old,schema_version=3,rows=rows,quality=quality,aliases=aliases,related=related,sources=list(source_states.values()) if not args.migrate_only else old.get('sources',list(source_states.values())))
-    if not args.migrate_only:result.update(checked=now.strftime('%Y-%m-%d %H:%M'),feeds=ok,scanned=scanned,scan=dict(status='partial' if failures else 'ok',attempted=ok+failures,succeeded=ok,failed=failures,items=scanned,matched=matched_auto,reviewed_seeded=len(found)-matched_auto))
+    related={dest:list({r[7]:r for r in rs}.values()) for dest,rs in related.items()}
+    result=dict(old,schema_version=4,rows=rows,quality=quality,aliases=aliases,alias_provenance=alias_provenance,related=related,sources=sources_from_health(health),health=dict(as_of=now.isoformat() if not args.migrate_only else old.get('health',{}).get('as_of'),channels=list(health.values())))
+    if not args.migrate_only:
+        total=group_channels(list(health.values()))
+        result['scan']=dict(status='failed' if not ok else 'partial' if total['failed'] else 'ok',attempted_at=now.isoformat(),attempted=total['attempted'],succeeded=total['succeeded'],failed=total['failed'],items=scanned,matched=matched_auto,new_matches=len(new_seen),reviewed_seeded=len(found)-matched_auto,verified=sum(c['verified'] for c in health.values() if c['transport']=='DETAIL'))
+        if ok:result.update(checked=now.strftime('%Y-%m-%d %H:%M'),feeds=ok,scanned=scanned)
     else:result.setdefault('scan',{'status':'legacy_snapshot','failed':None})
     temp=file.with_suffix(file.suffix+'.tmp')
     temp.write_text(json.dumps(result,ensure_ascii=False,separators=(',',':')),encoding='utf8')

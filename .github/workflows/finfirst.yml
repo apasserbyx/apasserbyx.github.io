@@ -36,3 +36,12 @@ jobs:
             sleep 5
           done
           exit 1
+      - name: Fail explicitly after retaining last good index on total outage
+        run: |
+          python3 - <<'PY_STATUS'
+          import json, sys
+          from pathlib import Path
+          snapshot = json.loads(Path('finfirst/feed.json').read_text(encoding='utf-8'))
+          if snapshot.get('scan', {}).get('status') == 'failed':
+              sys.exit('All collection channels failed or returned no usable index; old records retained. See source health.')
+          PY_STATUS
