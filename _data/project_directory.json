@@ -32,7 +32,7 @@
     {
       "id": "game",
       "repo": "game",
-      "title": "game",
+      "title": "奶娃游戏",
       "label": "GitHub",
       "tech": "GitHub",
       "description": "游戏测试",
@@ -40,7 +40,7 @@
       "pinned": false,
       "group": "",
       "source": "https://github.com/apasserbyx/game",
-      "target": "https://github.com/apasserbyx/game",
+      "target": "https://apasserbyx.github.io/game/",
       "action": "source"
     },
     {
