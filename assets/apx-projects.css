@@ -58,3 +58,14 @@
  .px-index{padding-bottom:8vh}
 }
 @media(max-width:760px){.px-list{margin:20px 6vw}}
+
+/* Optional project art: no rules affect the original procedural poster. */
+.px-stage.has-project-image .px-art{background:#151515}
+.px-stage.has-project-image .px-project-image{display:block;position:absolute;inset:0;width:100%;height:100%;object-position:center}
+.px-stage.has-project-image .px-image-cover{object-fit:cover}
+.px-stage.has-project-image .px-image-contain{object-fit:contain}
+.px-stage.has-project-image .px-open{color:#fff;text-shadow:0 2px 5px #000;box-sizing:border-box}
+.px-stage.has-project-image .px-title{display:table;max-width:100%;padding:.13em .18em;background:#101010cc;border-radius:3px}
+.px-stage.has-project-image .px-strip{background:#101010e8;color:#fff;text-shadow:none}
+.px-stage.has-project-image .px-controls span{color:#fff;background:#101010e8;padding:8px 10px;border-radius:3px}
+.px-stage.has-project-image .px-controls button{box-shadow:0 1px 6px #0005}

@@ -9,7 +9,27 @@ if (!rows.length) { const empty=document.createElement('p');empty.textContent='æ
 const [prev, next, open] = root.querySelectorAll('.px-controls button')
 const number = n => String(n).padStart(2,'0')
 const hash = () => { try { return decodeURIComponent(location.hash.slice(1)) } catch { return '' } }
-let active = -1
+let active = -1, paintToken = 0
+function paintProject(row, index) {
+  const art = get('.px-art'), token = ++paintToken
+  stage.classList.remove('has-project-image')
+  art.setAttribute('aria-hidden','true')
+  art.innerHTML = poster(index)
+  const path=row.dataset.imagePath, fit=row.dataset.imageFit
+  if (!/^\/assets\/studio-projects\/[0-9a-f]{64}\.png$/.test(path||'') || !['cover','contain'].includes(fit)) return
+  const image=document.createElement('img')
+  image.className='px-project-image px-image-'+fit
+  image.alt=(row.dataset.imageAlt||'').slice(0,160)
+  image.decoding='async'
+  image.addEventListener('load',()=>{
+    if (token!==paintToken || !image.naturalWidth || !image.naturalHeight) return
+    art.replaceChildren(image)
+    stage.classList.add('has-project-image')
+    if (image.alt) art.removeAttribute('aria-hidden')
+  },{once:true})
+  // On error, leave the immediately painted original poster in place.
+  image.src=location.protocol==='file:' ? new URL('../'+path.slice(1),location.href).href : path
+}
 function count() {
   get('.px-controls span').textContent = number(active+1) + ' / ' + number(rows.length)
 }
@@ -23,7 +43,7 @@ function select(n, update = true) {
     const shift = row.getBoundingClientRect().top - list.getBoundingClientRect().top
     if (shift < 0 || shift + row.offsetHeight > list.clientHeight) list.scrollTop += shift - list.clientHeight / 2
   }
-  get('.px-art').innerHTML = poster(active)
+  paintProject(row, active)
   const title = document.createElement('span')
   title.className = 'px-title'
   title.textContent = row.firstChild?.textContent || row.textContent
