@@ -3,41 +3,15 @@ layout: default
 title: 项目
 section: projects
 description: 浏览 apasserbyx 的应用、扩展和数据项目，了解技术栈及源代码。
-exhibits:
-  - id: potato
-    title: Potato
-    label: 专注与习惯
-    tech: Kotlin
-    desc: Android 专注应用。正计时与番茄钟记录每段专注时间，结合定时提醒和打卡统计回看习惯。
-  - id: finfirst
-    title: 首创观察
-    label: 金融与财政创新案例
-    tech: JavaScript
-    desc: 按日期浏览金融与财政创新案例，追踪报道、发布机构与原始出处。
-  - id: picture-change
-    title: Picture Change
-    label: 图像转换
-    tech: Java
-    desc: 用 Java 处理图像文件，探索不同图片格式之间的转换。
-  - id: Ad-blocking
-    title: Ad Blocking
-    label: 浏览器扩展
-    tech: JavaScript
-    desc: 用自定义规则过滤广告，串联 Chrome 扩展的弹窗、后台脚本与内容脚本。
-  - id: apasserbyx.github.io
-    title: apasserbyx
-    label: 个人技术博客
-    tech: Jekyll
-    desc: 用 Markdown 写作，通过 Jekyll 构建与 GitHub Pages 发布。界面动效以 SVG 和原生浏览器动画实现。
 ---
 <link rel="stylesheet" href="/assets/apx-projects.css">
 <div class="px">
   <div class="px-index">
     <h1 class="cue">项目 <small>PROJECTS</small></h1>
     <div class="px-list" aria-label="项目目录" role="navigation">
-      {% for item in page.exhibits %}
-      <a id="{{ item.id }}" data-tech="{{ item.tech }}" data-label="{{ item.label }}" data-desc="{{ item.desc }}" href="{% if item.id == 'finfirst' %}https://apasserbyx.github.io/finfirst-observer/{% else %}https://github.com/apasserbyx/{{ item.id }}{% endif %}">{{ item.title }}</a>
-      {% endfor %}
+      {% for item in site.data.project_directory.projects %}{% if item.visible == true %}
+      <a id="{{ item.id | escape }}" data-repo="{{ item.repo | escape }}" data-tech="{{ item.tech | escape }}" data-label="{{ item.label | escape }}" data-desc="{{ item.description | escape }}" data-group="{{ item.group | escape }}" data-action="{{ item.action | escape }}" data-source="{% include studio-url.html value=item.source %}" href="{% include studio-url.html value=item.target %}">{{ item.title | escape }}{% if item.group != '' %}<small class="px-group">{{ item.group | escape }}</small>{% endif %}</a>
+      {% endif %}{% endfor %}
     </div>
     <a class="px-more" href="https://github.com/apasserbyx?tab=repositories">在 GitHub 查看全部仓库 ↗</a>
   </div>

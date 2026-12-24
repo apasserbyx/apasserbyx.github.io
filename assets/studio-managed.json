@@ -1,0 +1,4 @@
+---
+layout: null
+---
+{"projects":{{ site.data.project_directory | jsonify }},"theme":{{ site.data.site_theme | jsonify }}}

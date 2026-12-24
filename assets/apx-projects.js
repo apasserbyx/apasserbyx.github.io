@@ -5,6 +5,7 @@ if (!root) return
 const get = s => root.querySelector(s)
 const stage = get('.px-stage'), list = get('.px-list'), panel = get('.px-panel')
 const rows = Array.from(list.children)
+if (!rows.length) { const empty=document.createElement('p');empty.textContent='暂无展示项目'; list.append(empty); return }
 const [prev, next, open] = root.querySelectorAll('.px-controls button')
 const number = n => String(n).padStart(2,'0')
 const hash = () => { try { return decodeURIComponent(location.hash.slice(1)) } catch { return '' } }
@@ -25,9 +26,9 @@ function select(n, update = true) {
   get('.px-art').innerHTML = poster(active)
   const title = document.createElement('span')
   title.className = 'px-title'
-  title.textContent = row.textContent
+  title.textContent = row.firstChild?.textContent || row.textContent
   if(row.id==='finfirst') title.setAttribute('data-cn','')
-  const size = row.textContent.length
+  const size = title.textContent.length
   if (size > 17) title.style.fontSize = size > 50 ? '4cqw' : '7cqw'
   const strip = document.createElement('span')
   strip.className = 'px-strip'
@@ -39,12 +40,13 @@ function select(n, update = true) {
 }
 function details() {
   const row = rows[active]
-  get('#px-name').textContent = row.textContent
+  get('#px-name').textContent = row.firstChild?.textContent || row.textContent
   get('.px-panel p').textContent = row.dataset.desc
   get('.px-panel div').textContent = row.dataset.tech
   const link = get('.px-panel a')
-  link.href = row.dataset.source || row.href
-  link.textContent = row.id === 'finfirst' ? '打开首创观察 ↗' : 'GitHub ↗'
+  link.href = row.dataset.source && row.dataset.source !== '#' ? row.dataset.source : row.href
+  if (row.id==='finfirst') link.href=row.href
+  link.textContent = row.id === 'finfirst' ? '打开首创观察 ↗' : (row.dataset.source || '').startsWith('https://github.com/') ? 'GitHub ↗' : row.dataset.source && row.dataset.source !== '#' ? '查看源码 ↗' : '查看项目 ↗'
   panel.showModal()
 }
 function fromHash() {
@@ -55,6 +57,8 @@ const direct = document.createElement('a')
 direct.className = 'px-open'
 direct.style.cssText='display:block;width:88%;margin:auto;min-width:0'
 get('.px-open').replaceWith(direct)
+direct.addEventListener('click',e=>{ if(rows[active].dataset.action==='detail'){e.preventDefault();details()} })
+list.addEventListener('click',e=>{const row=e.target.closest('a'); if(row?.dataset.action==='detail'){e.preventDefault();select(rows.indexOf(row));details()} })
 stage.hidden = false
 fromHash()
 window.addEventListener('hashchange',fromHash)
@@ -85,6 +89,7 @@ stage.addEventListener('touchend', e => {
 }, {passive:true})
 
 async function repositories() {
+  if(Array.isArray(window.__studioPreviewMetadata)) return window.__studioPreviewMetadata
   const read = async url => {
     const res = await fetch(url,{credentials:'omit'})
     if(!res.ok) throw Error()
@@ -108,43 +113,15 @@ async function repositories() {
   } catch { return snapshot }
 }
 repositories().then(items => {
-  for (const repo of items) {
-    if (!repo || !/^[\w.-]{1,100}$/.test(repo.name || '') || /^\.+$/.test(repo.name) ||
-        repo.private || repo.disabled || repo.name.toLowerCase() === 'finfirst-observer' || repo.topics?.includes('blog-hidden')) continue
-    const tech = [repo.language, repo.pushed_at?.slice(0,10), Number.isFinite(repo.stargazers_count) ? '★ '+repo.stargazers_count : ''].filter(Boolean).join('   /   ')
-    const existing = rows.find(a => a.id.toLowerCase() === repo.name.toLowerCase())
-    function destination(a) {
-      if (a.id === 'finfirst') return
-      if (a.id === 'apasserbyx.github.io') { a.dataset.source = a.href; a.href = '/'; return }
-      if (repo.fork || !repo.homepage) return
-      try {
-        const url = new URL(repo.homepage)
-        if (url.protocol === 'https:' && !url.username && !url.password) {
-          a.dataset.source = a.href
-          a.href = url.href
-        }
-      } catch {}
-    }
-    if (existing) {
-      destination(existing)
-      if (tech && existing.id !== 'finfirst') existing.dataset.tech = tech
-      continue
-    }
-    if (document.getElementById(repo.name)) continue
-    const a = document.createElement('a')
-    a.id = a.textContent = repo.name
-    a.href = 'https://github.com/apasserbyx/' + encodeURIComponent(repo.name)
-    a.dataset.label = repo.language || 'GitHub'
-    a.dataset.tech = tech || 'GitHub'
-    a.dataset.desc = repo.description || '在 GitHub 查看项目文档与源代码。'
-    destination(a)
-    list.append(a)
-    rows.push(a)
+  for (const row of rows) {
+    if (!row.dataset.repo || row.id==='finfirst') continue
+    const repo=items.find(r=>r && !r.private && !r.disabled && !r.topics?.includes('blog-hidden') && String(r.name||'').toLowerCase()===row.dataset.repo.toLowerCase())
+    if (!repo) continue
+    const tech=[repo.language,repo.pushed_at?.slice(0,10),Number.isFinite(repo.stargazers_count)?'★ '+repo.stargazers_count:''].filter(Boolean).join('   /   ')
+    if(tech) row.dataset.tech=tech
   }
-  direct.href = rows[active].href
-  if (hash() && hash() !== rows[active].id && rows.some(a => a.id === hash())) fromHash()
   count()
-})
+}).catch(()=>{})
 // All artwork is drawn locally. Remote text is only inserted via textContent.
 function poster(index) {
   const repeat = (n, draw) => Array.from({length:n}, (_, i) => draw(i)).join('')

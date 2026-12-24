@@ -303,12 +303,14 @@ function makeTurn(word){
     }
   }
 
+  if (document.body.dataset.opening === 'off') return
   document.querySelectorAll('[data-replay]').forEach(control => {
     control.addEventListener('click', e => {
       e.preventDefault()
       play()
     })
   })
+  if (document.body.dataset.opening === 'manual') return
   if (!['/', '/index.html'].includes(location.pathname) || location.hash || reduced.matches) return
   try {
     if (sessionStorage.getItem('apx:opened')) return

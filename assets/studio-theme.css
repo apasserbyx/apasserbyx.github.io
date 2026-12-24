@@ -1,0 +1,35 @@
+---
+layout: null
+---
+{% assign t = site.data.site_theme %}
+{% capture bg %}{% include studio-color.html value=t.background fallback='#ffffff' %}{% endcapture %}
+{% capture fg %}{% include studio-color.html value=t.foreground fallback='#101010' %}{% endcapture %}
+{% capture border %}{% include studio-color.html value=t.border fallback='#d7d7d7' %}{% endcapture %}
+{% capture accent %}{% include studio-color.html value=t.accent fallback='#264eff' %}{% endcapture %}
+{% assign fs = t.font_size | default: 15 | plus: 0 | at_least: 12 | at_most: 22 %}
+{% assign as = t.article_size | default: 17 | plus: 0 | at_least: 14 | at_most: 24 %}
+{% assign lh = t.line_height | default: 1.95 | plus: 0 | at_least: 1.4 | at_most: 2.4 %}
+{% assign pad = t.padding | default: 5 | plus: 0 | at_least: 2 | at_most: 9 %}
+{% assign radius = t.radius | default: 0 | plus: 0 | at_least: 0 | at_most: 24 %}
+{% if bg != '#ffffff' or fg != '#101010' or border != '#d7d7d7' or accent != '#264eff' %}
+:root{--ink:{{fg}};--rule:{{border}};--studio-background:{{bg}};--studio-accent:{{accent}}}
+body,body .px,body #search,body .px-panel{background:{{bg}};color:{{fg}}}
+body .px-list a{border-color:{{border}}}
+body :focus-visible{outline-color:{{accent}}}
+body .line:hover,body .px-list a:hover,body .px-list a[aria-current],body .results a:hover,body .filters [aria-pressed=true]{background:{{fg}};color:{{bg}}}
+body .cue small,body .px-strip{background:{{fg}};color:{{bg}}}
+{% endif %}
+{% if fs != 15 %}body{font-size:{{fs}}px}.masthead nav{font-size:clamp(11px,{{fs | minus: 3}}px,18px)}{% endif %}
+{% if as != 17 or lh != 1.95 %}body .prose{font-size:{{as}}px;line-height:{{lh}}}{% endif %}
+{% if pad != 5 %}:root{--pad:clamp(16px,{{pad}}vw,140px)}{% endif %}
+{% if radius != 0 %}body .px-list a,body .px-panel,body #search,body .btn,body .filters button,body .line{border-radius:{{radius}}px}{% endif %}
+{% case t.font %}{% when 'serif' %}body,body .cue,body .px-list a,body .px-title{font-family:Georgia,"Noto Serif SC","Microsoft YaHei",serif}{% when 'mono' %}body,body .cue,body .px-list a,body .px-title{font-family:Consolas,"Microsoft YaHei",monospace}{% endcase %}
+body .px-list a .px-group{font-size:.68em;margin-inline-start:auto;color:inherit;font-weight:400}
+body[data-project-layout="grid"] .px,body[data-project-layout="list"] .px{display:block;height:auto;min-height:0}
+body[data-project-layout="grid"] .px-index,body[data-project-layout="list"] .px-index{display:block;padding:5vh var(--pad)}
+body[data-project-layout="grid"] .px-stage,body[data-project-layout="list"] .px-stage{display:none}
+body[data-project-layout="grid"] .px-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:15px;padding:24px 0}
+body[data-project-layout="grid"] .px-list a{border:1px solid var(--rule);min-height:100px;align-items:center}
+body[data-project-layout="list"] .px-list{max-width:900px}
+body[data-project-layout="grid"] .px-list a:nth-child(6),body[data-project-layout="list"] .px-list a:nth-child(6){border-top:1px solid var(--rule)}
+body[data-opening="off"] [data-replay]:not([data-apx-logo]){display:none}

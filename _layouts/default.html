@@ -15,10 +15,11 @@
   <link rel="canonical" href="{{ site.url }}{{ page.url }}">
   <link rel="alternate" type="application/rss+xml" title="{{ site.title }}" href="/feed.xml">
   <link rel="stylesheet" href="/assets/studio.css">
+  <link rel="stylesheet" href="/assets/studio-theme.css">
   <script defer src="/assets/apx-motion.js"></script>
   <script type="module" src="/assets/site.js"></script>
 </head>
-<body class="view-{{ page.section }}">
+<body class="view-{{ page.section }}" data-opening="{% case site.data.site_theme.opening %}{% when 'off' %}off{% when 'manual' %}manual{% else %}original{% endcase %}" data-project-layout="{% case site.data.site_theme.project_layout %}{% when 'grid' %}grid{% when 'list' %}list{% else %}exhibition{% endcase %}">
 {% include icons.html %}
 <a href="#main" class="skip">跳到内容</a>
 <header class="masthead">
@@ -47,9 +48,7 @@
     <div class="results"></div>
   </dialog>
   <template id="directory">
-    <a href="https://apasserbyx.github.io/finfirst-observer/" data-type="项目" data-terms="金融 财政 经济 全国首创 试点 日报 周报">首创观察</a>
-
-    {% for project in site.data.projects %}<a href="/projects/#{{ project.repo }}" data-type="项目" data-terms="{{ project.tech }} {{ project.about }}">{{ project.name }}</a>{% endfor %}
+    {% for project in site.data.project_directory.projects %}{% if project.visible == true %}<a href="{% if project.id == 'finfirst' %}{% include studio-url.html value=project.target %}{% else %}/projects/#{{ project.id | uri_escape | escape }}{% endif %}" data-type="项目" data-terms="{{ project.tech | escape }} {{ project.description | escape }} {{ project.group | escape }}{% if project.id == 'finfirst' %} 金融 财政 经济 全国首创 试点 日报 周报{% endif %}">{{ project.title | escape }}</a>{% endif %}{% endfor %}
     {% for post in site.posts %}<a href="{{ post.url }}" data-path="{{ post.path | escape }}" data-type="{% if post.sample %}示例{% else %}文章{% endif %}" data-terms="{{ post.topic | escape }} {{ post.description | escape }}">{{ post.title | escape }}</a>{% endfor %}
   </template>
   <div class="toast" role="status"></div>
