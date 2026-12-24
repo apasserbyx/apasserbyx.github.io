@@ -1,5 +1,25 @@
 [
   {
+    "name": "game",
+    "language": null,
+    "description": "游戏测试",
+    "pushed_at": "2026-12-24T08:35:05Z",
+    "stargazers_count": 0,
+    "size": 0,
+    "homepage": null,
+    "fork": false
+  },
+  {
+    "name": "finfirst-observer",
+    "language": "Python",
+    "description": "金融财政观察新事物",
+    "pushed_at": "2026-12-24T07:09:40Z",
+    "stargazers_count": 0,
+    "size": 956,
+    "homepage": null,
+    "fork": false
+  },
+  {
     "name": "potato",
     "language": "Kotlin",
     "description": "类似番茄钟的手机app",
