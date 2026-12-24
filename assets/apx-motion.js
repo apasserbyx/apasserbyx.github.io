@@ -80,7 +80,7 @@
       window.addEventListener('pagehide', finish)
       window.addEventListener('resize', finish)
       reduced.addEventListener('change', finish)
-      timer = setTimeout(finish, 3900)
+      timer = setTimeout(finish, 4700)
 
       const hero = marks.map(mark => mark.getBoundingClientRect()).sort((a,b) => b.width - a.width)[0]
       const align = hero && hero.width > 180 && hero.top > 0 && hero.bottom < innerHeight
@@ -135,102 +135,175 @@
       logo.style.visibility='hidden'
       ctx.setTransform(scale,0,0,scale,canvas.width/2,canvas.height/2)
       ctx.lineJoin='round'
-      const colors=['#00c9e4','#fa0084','#ffdb00']
-      function draw(points,color,fill=false){
+      // The opening and closing shapes share a baseline. Only the mark changes;
+      // the white field and subtitle stay stable through the colour cuts.
+      const black = '#101010'
+      const colors = ['#00dce5', '#f40098', '#ffe300']
+      const duration = 3.8
+      ctx.lineCap = 'round'
+      function draw(points, color = black, fill = false) {
         ctx.beginPath()
-        for(const [x,y] of points) ctx.lineTo(x,y)
-        if(fill){ctx.fillStyle=color;ctx.fill()}
-        else{ctx.strokeStyle=color;ctx.stroke()}
+        for (const [x,y] of points) ctx.lineTo(x,y)
+        if (fill) { ctx.fillStyle = color; ctx.fill() }
+        else { ctx.strokeStyle = color; ctx.stroke() }
       }
-      // Brief staggered glints on the infinity curve.
-      function glint(t, b) {
-        if(t<=1.64 || t>=1.92)return
-        ctx.save()
-        const pulse = x => smooth(x/.032)*(1-smooth((x-.032)/.074))
-        colors.forEach((color,i)=>{
-          const dt=t-1.64-i*.023
-          const f=pulse(dt)+.72*pulse(dt-.128)
-          if(f<=0)return
-          const points=samples.map(u=>{
-            const a=(i-1)*.89+.06+(u-.5)*(.07+.16*f)
-            const [x,y]=curve(a),d=b*cos(a/2+3*(t-1.2))
-            return [x+d*8*sin(a),y+d*19]
-          })
-          // Split the curves into short chromatic echoes, then snap back.
-          const shift = dt < .128 ? 1 : -1
-          const side = i===1 ? -1 : 1
-          for (let j=1;j<=2;j++){
-            ctx.globalAlpha=f*(j===1 ? .87 : .46)
-            ctx.lineWidth=j===1?2.4:1.3
-            draw(samples.map(u=>{
-              const a=(i-1)*.89+.06+(u-.5)*(.42+.48*f)
-              const [x,y]=curve(a)
-              const drift=f*j*Math.sin(PI*u)
-              return [x+shift*side*drift*18,y+shift*drift*9]
-            }),colors[(i+j)%3])
-          }
-          ctx.globalAlpha=f
-          ctx.lineWidth=1.2
-          const [tx,ty]=points[20]
-          draw([[tx-72*f,ty+side*18*f],[tx+86*f,ty-side*19*f]],color)
-          ctx.lineWidth=3.3+2*f
-          draw(points,color)
-          const [x,y]=points[20],sign=i===1?-1:1
-          draw([points[7],points[33],[x+9*f,y+sign*14*f]],color,true)
-          ctx.lineWidth=1.4
-          draw([[x+12,y+sign*10],[x+12+19*f,y+sign*(10+5*f)]],color)
+      function dash(x,y,w) {
+        draw([[x-w/2,y],[x+w/2,y]])
+      }
+      const centers = word.map(path => path.reduce((s,p)=>s+p[0],0)/path.length)
+      // Hold the opening dots before growing the strokes into the logo.
+      function assemble(t) {
+        if (t < .30) {
+          dash(-103,0,23); dash(0,0,.1); dash(103,0,23)
+          return
+        }
+        word.forEach((path,k)=>{
+          const x = centers[k]
+          const seed = k===7 || k===12 || k===17
+          const delay = seed ? .30 : .31+.16*Math.abs(x)/290+.045*(k%3)
+          const h = smooth((t-delay)/.60)
+          if (!h && !seed) return
+          const turn = (seed ? sin(h*PI) : 1-h)*(k%2 ? 1 : -1)*1.32
+          const size = h*(1+.14*sin(PI*h))
+          const cx = seed ? (k-12)*20.6*(1-h)+x*h : x*(.58+.42*h)
+          draw(path.map(([px,py],j)=>{
+            const dx = (px-x)*size + (samples[j]-.5)*(1-h)*(seed ? (k===12 ? .1 : 23) : (k%3 ? 11 : 1))
+            const dy = py*size
+            return [cx+dx*cos(turn)-dy*sin(turn), dx*sin(turn)+dy*cos(turn)]
+          }))
         })
-        ctx.restore()
+      }
+
+      // Keyed facets: x, y, base length, height, rotation and ink. A new
+      // arrangement lands on each cut, with a short hold between hits.
+      const facets = [
+        [[-238,12,82,12,-.23,2],[-98,-6,31,22,.4,1],[58,8,107,5,-.81,2],[175,-7,29,13,.2,0],[245,4,48,8,-.32,1]],
+        [[-211,-16,44,18,.35,0],[-71,15,53,9,-.6,2],[31,-34,116,6,.69,1],[92,6,27,31,-.6,2],[228,-4,49,18,.45,0]],
+        [[-255,5,42,10,.42,0],[-103,-17,38,16,.03,2],[34,4,75,10,-.44,1],[169,-10,49,25,.24,0],[222,17,30,9,-.8,1]],
+        [[-215,-15,54,17,-.15,1],[-57,-4,89,6,.5,0],[68,-15,71,25,-.2,2],[237,17,40,15,-1.2,1]],
+        [[-263,7,31,11,-.75,2],[-106,21,45,12,-.37,1],[39,-13,86,8,.21,0],[165,-11,32,19,-1.45,2],[252,6,37,12,-.5,0]]
+      ]
+      function shards(index, strength) {
+        for(const [x,y,w,h,r,c] of facets[index]){
+          const corners = [[-w*.5,0],[w*.5,0],[w*.24,h]]
+          draw(corners.map(([a,b])=>[x+strength*(a*cos(r)-b*sin(r)),y+strength*(a*sin(r)+b*cos(r))]),colors[c],true)
+        }
+      }
+      function ribbon(t) {
+        const b = smooth((t-1.51)/.31)*(1-smooth((t-1.89)/.26))
+        ctx.lineWidth = 3.3-1.2*b
+        segments.forEach((seg,k)=>{
+          const q = smooth((t-1.42-.003*k)/.36)
+          const swing = sin(q*PI)*sin(.64*k+q)
+          const front=[], back=[], patch=[]
+          seg.forEach(([x,y,a],i)=>{
+            const [wx,wy]=word[k][i]
+            const px=wx*(1-q)+q*x+10*swing
+            const py=wy*(1-q)+q*y+17*swing
+            const d=b*q*cos(a/2+3*(t-1.73)), dx=d*8*sin(a), dy=d*19
+            front.push([px+dx,py+dy])
+            back.push([px-dx,py-dy])
+            patch.push([px-samples[i]*dx,py-samples[i]*dy])
+          })
+          const c=[3,12,20].indexOf(k)
+          if(c>=0 && b>0)draw(front.concat(patch.reverse()),colors[c],true)
+          draw(front)
+          if(b>0)draw(back)
+        })
+        if(t<1.78) shards(t<1.56?0:t<1.67?1:2, smooth((t-1.42)/.065)*(1-smooth((t-1.68)/.10)))
+        // A single stepped accent at the crossing before the line breaks up.
+        if (t >= 2.16 && t < 2.34) {
+          const beat = t < 2.24 ? 0 : 1
+          const direction = beat ? -1 : 1
+          const strength = beat ? .54 : 1
+          for (const [x,y,i] of [[-200,-49,0],[0,0,2],[200,49,1]]) {
+            const h = (i===2 ? -20 : 16)*strength*direction
+            draw([[x-22*strength,y],[x+20*strength,y],[x+8,h+y]],colors[i],true)
+          }
+        }
+        // Brief coloured cuts follow the two lobes and their crossing.
+        if(t>1.76){
+          const amount=smooth((t-1.76)/.13)
+          colors.forEach((color,i)=>{
+            const phase=(t-1.98)*2.3+i*2*PI/3
+            draw(samples.map(u=>{
+              const a=phase+u*.30*amount
+              const [x,y]=curve(a), d=b*cos(a/2+3*(t-1.73))
+              return [x+d*8*sin(a), y+d*19]
+            }),color)
+          })
+        }
+      }
+      // Each cell is an alternate geometric drawing of one letter.
+      const forms = [
+        [[-17,16],[0,-16],[17,16],[-6,7]],
+        [[-13,25],[-13,-16],[16,-16],[-7,3]],
+        [[17,-12],[-16,-12],[15,13],[-16,13]],
+        [[-16,-16],[16,-16],[-16,16],[16,16]],
+        [[14,-16],[-16,0],[14,16],[11,2]],
+        [[-15,-13],[15,-13],[-15,5],[-15,15],[14,15]],
+        [[-12,16],[-12,-15],[14,-15],[4,-6]],
+        [[-14,-27],[-14,16],[16,8],[-5,-10]],
+        [[-16,-16],[0,2],[16,-16],[-6,24]],
+        [[-15,-15],[15,15],[2,0],[15,-15],[-15,15]]
+      ]
+      function cells(phase, fold) {
+        forms.forEach((shape,i)=>{
+          const x=60*i-270
+          const a=phase*(i%2 ? -1 : 1)*PI/4
+          const p=shape.map(([u,v])=>[x+u*cos(a)-v*sin(a),(v*cos(a)+u*sin(a))*fold])
+          if ((i+phase)%3===0) draw(p.slice(0,3), colors[(i+2*phase)%3], true)
+          draw(p)
+        })
+      }
+      function resolve(t){
+        if(t<2.53){
+          const h=smooth((t-2.34)/.19)
+          segments.forEach((seg,k)=>{
+            const x=centers[k]
+            draw(seg.map(([px,py],i)=>[
+              px*(1-h)+(x+(samples[i]-.5)*26)*h,
+              py*(1-h)+h*(samples[i]-.5)*(k%2?27:-27)
+            ]))
+          })
+          shards(t<2.43?3:1,1)
+        }else if(t<2.67){
+          cells(t<2.60?2:1,1)
+          shards(2,.76)
+        }else if(t<2.80){
+          for(let k=0;k<25;k++)dash((k-12)*23,0,(k+(t<2.735?0:2))%5===0?16:.3)
+          shards(0,.67)
+        }else if(t<3.02){
+          const phase=t<2.87?3:t<2.95?1:0
+          cells(phase,.66+.34*smooth((t-2.80)/.08))
+          shards(phase+1,.72)
+        }else{
+          const h=smooth((t-3.02)/.25)
+          word.forEach((path,k)=>{
+            const x=centers[k]
+            draw(path.map(([px,py],i)=>{
+              const u=samples[i]-.5
+              return [px*h+(x+u*24)*(1-h),py*h+u*(k%2?29:-29)*(1-h)]
+            }))
+          })
+          shards(4,1-h)
+        }
       }
       const start=performance.now()
       function tick(now){
         const t=Math.max(0,(now-start)/1000)
-        if(t>=2.8){finish();return}
-        frame.style.opacity=1-smooth((t-2.46)/.34)
-        caption.style.opacity=smooth((t-.3)/.28)
-        if(t>=2.55){
+        if(t>=duration){finish();return}
+        frame.style.opacity=1-smooth((t-3.48)/.32)
+        caption.style.opacity=smooth((t-.76)/.38)
+        if(t>=3.27){
           canvas.hidden=true
           logo.style.visibility='visible'
         } else {
           ctx.clearRect(-350,-120,700,240)
-          const b=smooth((t-.80)/.46)*(1-smooth((t-1.32)/.48))
-          ctx.lineWidth=3.3-1.2*b
-          segments.forEach((seg,k)=>{
-            const h=smooth((t-.03-.013*Math.abs(k-12))/.39)
-            if(!h)return
-            ctx.globalAlpha=smooth(h*4)
-            const q=smooth((t-.54-.005*k)/.60)*(1-smooth((t-1.82-.005*(24-k))/.60))
-            const swing=sin(q*PI)*sin(.52*k+1.4*q)
-            const w=word[k], center=w.reduce((s,p)=>s+p[0],0)/w.length
-            const front=[], back=[], patch=[]
-            seg.forEach(([x,y,a],i)=>{
-              const u=samples[i]
-              const px=(h*w[i][0]+(1-h)*(center+14*(u-.5)))*(1-q)+q*x+6*swing
-              const py=h*w[i][1]*(1-q)+q*y+11*swing
-              const d=b*q*cos(a/2+3*(t-1.2)), dx=d*8*sin(a),dy=d*19
-              front.push([px+dx,py+dy])
-              back.push([px-dx,py-dy])
-              patch.push([px-u*dx,py-u*dy])
-            })
-            const c=[3,12,20].indexOf(k)
-            if(c>=0 && b>0) draw(front.concat(patch.reverse()),colors[c],true)
-            draw(front,'#101010');ctx.globalAlpha=1
-            if(b>0){ctx.globalAlpha=smooth(b*5);draw(back,'#101010');ctx.globalAlpha=1}
-            if(q>0 && q<1 && k%4===1){
-              ctx.globalAlpha=sin(PI*q)**2
-              const [x,y]=front[20]
-              draw([front[0],front[20],[x+9*sin(q*PI),y+12*sin(q*PI)]],colors[k%3],true)
-              ctx.globalAlpha=1
-            }
-          })
-          if(t>1.05 && t<2.04)colors.forEach((color,i)=>{
-            draw(samples.map(u=>{
-              const a=(t-1.15)*3.4+i*2.094+u*.29*smooth((t-1.05)/.25)*smooth((2.04-t)/.15)
-              const [x,y]=curve(a), d=b*cos(a/2+3*(t-1.2))
-              return [x+d*8*sin(a),y+d*19]
-            }),color)
-          })
-          glint(t,b)
+          ctx.lineWidth=3.3
+          if(t<1.42)assemble(t)
+          else if(t<2.34)ribbon(t)
+          else resolve(t)
         }
         raf=requestAnimationFrame(tick)
       }
