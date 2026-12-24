@@ -36,7 +36,7 @@
       "label": "GitHub",
       "tech": "GitHub",
       "description": "游戏测试",
-      "visible": false,
+      "visible": true,
       "pinned": false,
       "group": "",
       "source": "https://github.com/apasserbyx/game",
