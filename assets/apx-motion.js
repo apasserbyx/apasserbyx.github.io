@@ -156,7 +156,23 @@
             const [x,y]=curve(a),d=b*cos(a/2+3*(t-1.2))
             return [x+d*8*sin(a),y+d*19]
           })
+          // Split the curves into short chromatic echoes, then snap back.
+          const shift = dt < .128 ? 1 : -1
+          const side = i===1 ? -1 : 1
+          for (let j=1;j<=2;j++){
+            ctx.globalAlpha=f*(j===1 ? .87 : .46)
+            ctx.lineWidth=j===1?2.4:1.3
+            draw(samples.map(u=>{
+              const a=(i-1)*.89+.06+(u-.5)*(.42+.48*f)
+              const [x,y]=curve(a)
+              const drift=f*j*Math.sin(PI*u)
+              return [x+shift*side*drift*18,y+shift*drift*9]
+            }),colors[(i+j)%3])
+          }
           ctx.globalAlpha=f
+          ctx.lineWidth=1.2
+          const [tx,ty]=points[20]
+          draw([[tx-72*f,ty+side*18*f],[tx+86*f,ty-side*19*f]],color)
           ctx.lineWidth=3.3+2*f
           draw(points,color)
           const [x,y]=points[20],sign=i===1?-1:1
