@@ -110,7 +110,7 @@ async function repositories() {
 repositories().then(items => {
   for (const repo of items) {
     if (!repo || !/^[\w.-]{1,100}$/.test(repo.name || '') || /^\.+$/.test(repo.name) ||
-        repo.private || repo.disabled || repo.topics?.includes('blog-hidden')) continue
+        repo.private || repo.disabled || repo.name.toLowerCase() === 'finfirst-observer' || repo.topics?.includes('blog-hidden')) continue
     const tech = [repo.language, repo.pushed_at?.slice(0,10), Number.isFinite(repo.stargazers_count) ? '★ '+repo.stargazers_count : ''].filter(Boolean).join('   /   ')
     const existing = rows.find(a => a.id.toLowerCase() === repo.name.toLowerCase())
     function destination(a) {

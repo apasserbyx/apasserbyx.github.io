@@ -54,7 +54,7 @@ jobs:
                   page.wait_for_selector('.px-stage svg')
                   page.click('button[aria-label="下一项"]')
                   page.wait_for_selector('#finfirst[aria-current]')
-                  assert page.locator('.px-open').get_attribute('href').endswith('/finfirst/')
+                  assert page.locator('.px-open').get_attribute('href').endswith('/finfirst-observer/')
                   assert page.locator('#finfirst').inner_text() == '首创观察'
                   page.click('.px-controls button[aria-haspopup]')
                   page.wait_for_selector('.px-panel[open]')

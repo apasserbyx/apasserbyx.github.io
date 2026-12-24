@@ -36,7 +36,7 @@ exhibits:
     <h1 class="cue">项目 <small>PROJECTS</small></h1>
     <div class="px-list" aria-label="项目目录" role="navigation">
       {% for item in page.exhibits %}
-      <a id="{{ item.id }}" data-tech="{{ item.tech }}" data-label="{{ item.label }}" data-desc="{{ item.desc }}" href="{% if item.id == 'finfirst' %}/finfirst/{% else %}https://github.com/apasserbyx/{{ item.id }}{% endif %}">{{ item.title }}</a>
+      <a id="{{ item.id }}" data-tech="{{ item.tech }}" data-label="{{ item.label }}" data-desc="{{ item.desc }}" href="{% if item.id == 'finfirst' %}https://apasserbyx.github.io/finfirst-observer/{% else %}https://github.com/apasserbyx/{{ item.id }}{% endif %}">{{ item.title }}</a>
       {% endfor %}
     </div>
     <a class="px-more" href="https://github.com/apasserbyx?tab=repositories">在 GitHub 查看全部仓库 ↗</a>
