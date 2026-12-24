@@ -3,26 +3,18 @@
   short: 伴着海浪，专心做一件事
   intro: 自定时长，切换专注和休息。让一片海陪你读完一章，或写完一段代码。
   keywords: 番茄钟 时间 计时 倒计时 potato 海浪 白噪音
-  article: /notes/time/
-  reading: 切到后台，倒计时为什么会变慢？
 - id: image
   title: 图片转换器
   short: 压缩、缩放与格式转换
   intro: 在本机调整宽度和画质，转换 PNG、JPEG 与 WebP。透明背景也能妥善处理。
   keywords: 图片 压缩 jpg jpeg png webp 格式 缩小 画质
-  article: /notes/pixels/
-  reading: 透明的天空，为什么变黑了？
 - id: motion
   title: 动画实验台
   short: 逐帧对比动作与节奏
   intro: 给同一颗球两种跳法，拖动时间轴，看看预备、加速度和回弹怎样影响重量感。
   keywords: AI 动画 缓动 运动 弹跳 帧率 逐帧 预备
-  article: /notes/jump/
-  reading: 让跳跃有重量的 24 帧
 - id: postcard
   title: 海岸明信片
   short: 把此刻写进一张风景里
   intro: 选一片白天或夜晚的海，写几句想留下的话，生成可以保存和寄给朋友的明信片。
   keywords: 信 写作 寄语 生活 照片 卡片 海边
-  article: /notes/walk/
-  reading: 散步回来，给今天写张明信片
