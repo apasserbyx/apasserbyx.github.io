@@ -142,6 +142,30 @@
         if(fill){ctx.fillStyle=color;ctx.fill()}
         else{ctx.strokeStyle=color;ctx.stroke()}
       }
+      // Brief staggered glints on the infinity curve.
+      function glint(t, b) {
+        if(t<=1.64 || t>=1.92)return
+        ctx.save()
+        const pulse = x => smooth(x/.032)*(1-smooth((x-.032)/.074))
+        colors.forEach((color,i)=>{
+          const dt=t-1.64-i*.023
+          const f=pulse(dt)+.72*pulse(dt-.128)
+          if(f<=0)return
+          const points=samples.map(u=>{
+            const a=(i-1)*.89+.06+(u-.5)*(.07+.16*f)
+            const [x,y]=curve(a),d=b*cos(a/2+3*(t-1.2))
+            return [x+d*8*sin(a),y+d*19]
+          })
+          ctx.globalAlpha=f
+          ctx.lineWidth=3.3+2*f
+          draw(points,color)
+          const [x,y]=points[20],sign=i===1?-1:1
+          draw([points[7],points[33],[x+9*f,y+sign*14*f]],color,true)
+          ctx.lineWidth=1.4
+          draw([[x+12,y+sign*10],[x+12+19*f,y+sign*(10+5*f)]],color)
+        })
+        ctx.restore()
+      }
       const start=performance.now()
       function tick(now){
         const t=Math.max(0,(now-start)/1000)
@@ -190,6 +214,7 @@
               return [x+d*8*sin(a),y+d*19]
             }),color)
           })
+          glint(t,b)
         }
         raf=requestAnimationFrame(tick)
       }
