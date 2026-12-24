@@ -61,7 +61,10 @@
 
 /* Optional project art: no rules affect the original procedural poster. */
 .px-stage.has-project-image .px-art{background:#151515}
-.px-stage.has-project-image .px-project-image{display:block;position:absolute;inset:0;width:100%;height:100%;object-position:center}
+.px-stage.has-project-image .px-project-image{display:block;position:absolute;inset:0;width:100%;height:100%;object-position:center;z-index:0;background:#151515}
+@media(prefers-reduced-motion:no-preference){
+ .px-stage.has-project-image .px-project-image{animation:px-fade .4s ease-out both}
+}
 .px-stage.has-project-image .px-image-cover{object-fit:cover}
 .px-stage.has-project-image .px-image-contain{object-fit:contain}
 .px-stage.has-project-image .px-open{color:#fff;text-shadow:0 2px 5px #000;box-sizing:border-box}

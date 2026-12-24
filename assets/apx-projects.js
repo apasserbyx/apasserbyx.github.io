@@ -10,25 +10,62 @@ const [prev, next, open] = root.querySelectorAll('.px-controls button')
 const number = n => String(n).padStart(2,'0')
 const hash = () => { try { return decodeURIComponent(location.hash.slice(1)) } catch { return '' } }
 let active = -1, paintToken = 0
+const warmedImages = new Map()
+function artworkURL(row) {
+  const path=row.dataset.imagePath, fit=row.dataset.imageFit
+  if (!/^\/assets\/studio-projects\/[0-9a-f]{64}\.png$/.test(path||'') || !['cover','contain'].includes(fit)) return null
+  return location.protocol==='file:' ? new URL('../'+path.slice(1),location.href).href : path
+}
+function warmAdjacent(index) {
+  // At most the two adjacent projects; never fetch the whole directory.
+  const wanted=new Set()
+  for (const n of [(index+rows.length-1)%rows.length,(index+1)%rows.length]) {
+    if(n===index) continue
+    const url=artworkURL(rows[n])
+    if(url) wanted.add(url)
+  }
+  for (const url of warmedImages.keys()) if(!wanted.has(url)) warmedImages.delete(url)
+  for (const url of wanted) if(!warmedImages.has(url)) {
+    const preloaded=new Image()
+    preloaded.decoding='async'
+    preloaded.src=url
+    warmedImages.set(url,preloaded)
+  }
+}
 function paintProject(row, index) {
   const art = get('.px-art'), token = ++paintToken
   stage.classList.remove('has-project-image')
   art.setAttribute('aria-hidden','true')
   art.innerHTML = poster(index)
-  const path=row.dataset.imagePath, fit=row.dataset.imageFit
-  if (!/^\/assets\/studio-projects\/[0-9a-f]{64}\.png$/.test(path||'') || !['cover','contain'].includes(fit)) return
+  const url=artworkURL(row), fit=row.dataset.imageFit
+  if (!url) { warmAdjacent(index); return }
   const image=document.createElement('img')
+  const fallback=art.querySelector('svg')
   image.className='px-project-image px-image-'+fit
   image.alt=(row.dataset.imageAlt||'').slice(0,160)
   image.decoding='async'
-  image.addEventListener('load',()=>{
-    if (token!==paintToken || !image.naturalWidth || !image.naturalHeight) return
-    art.replaceChildren(image)
+  let shown=false
+  function showImage(){
+    if (shown || token!==paintToken || !image.naturalWidth || !image.naturalHeight) return
+    shown=true
+    // The SVG remains underneath the incoming artwork, even on slow networks.
+    // A stale request may finish, but it can never replace a newer selection.
+    if(fallback) fallback.setAttribute('aria-hidden','true')
+    art.append(image)
     stage.classList.add('has-project-image')
     if (image.alt) art.removeAttribute('aria-hidden')
-  },{once:true})
+    const clearFallback=()=>{ if(token===paintToken && fallback?.parentNode===art) fallback.remove() }
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches) clearFallback()
+    else {
+      image.addEventListener('animationend',clearFallback,{once:true})
+      setTimeout(clearFallback,500)
+    }
+  }
+  image.addEventListener('load',showImage,{once:true})
   // On error, leave the immediately painted original poster in place.
-  image.src=location.protocol==='file:' ? new URL('../'+path.slice(1),location.href).href : path
+  image.src=url
+  if(image.complete) showImage()
+  warmAdjacent(index)
 }
 function count() {
   get('.px-controls span').textContent = number(active+1) + ' / ' + number(rows.length)
