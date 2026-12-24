@@ -1,11 +1,11 @@
 [
   {
     "name": "game",
-    "language": null,
+    "language": "Python",
     "description": "游戏测试",
-    "pushed_at": "2026-12-24T08:35:05Z",
+    "pushed_at": "2026-12-24T16:35:27Z",
     "stargazers_count": 0,
-    "size": 0,
+    "size": 60039,
     "homepage": null,
     "fork": false
   },
@@ -13,9 +13,9 @@
     "name": "finfirst-observer",
     "language": "Python",
     "description": "金融财政观察新事物",
-    "pushed_at": "2026-12-24T07:09:40Z",
+    "pushed_at": "2026-12-24T11:11:15Z",
     "stargazers_count": 0,
-    "size": 956,
+    "size": 1117,
     "homepage": null,
     "fork": false
   },
