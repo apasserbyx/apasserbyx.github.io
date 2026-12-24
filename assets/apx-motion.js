@@ -51,8 +51,13 @@
     frame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:0;overflow:hidden;background:#fff;color:#101010;cursor:pointer'
     const logo = wordmark()
     const caption = document.createElement('div')
-    caption.textContent = 'DEVELOPER'
-    caption.style.cssText = 'position:absolute;text-align:center;font:500 clamp(9px,1vw,13px)/1.3 monospace;letter-spacing:.58em;padding-left:.58em;white-space:nowrap'
+    const captionLetters=Array.from('DEVELOPER',char=>{
+      const letter=document.createElement('span')
+      letter.textContent=char
+      caption.append(letter)
+      return letter
+    })
+    caption.style.cssText='position:absolute;text-align:center;font:500 clamp(9px,1vw,13px)/1.3 var(--mono,monospace);letter-spacing:.58em;padding-left:.58em;white-space:nowrap'
     const skip = document.createElement('button')
     skip.type = 'button'
     skip.textContent = '跳过  ↗'
@@ -83,7 +88,7 @@
       timer = setTimeout(finish, 4700)
 
       const hero = marks.map(mark => mark.getBoundingClientRect()).sort((a,b) => b.width - a.width)[0]
-      const align = hero && hero.width > 180 && hero.top > 0 && hero.bottom < innerHeight
+      const align = hero && hero.width > 0 && hero.height > 0
       const width = align ? hero.width : Math.min(780, innerWidth * .8)
       const left = align ? hero.left : (innerWidth - width) / 2
       const top = align ? hero.top : (innerHeight - width * .17) / 2
@@ -124,52 +129,91 @@
         const [x,y]=seg[0], w=word[k]
         if(hypot(w[0][0]-x,w[0][1]-y)>hypot(w[40][0]-x,w[40][1]-y)) w.reverse()
       })
-      const canvas = document.createElement('canvas')
-      const scale = Math.min(4,width/590*devicePixelRatio*1.5)
-      canvas.width = Math.ceil(680*scale)
-      canvas.height = Math.ceil(220*scale)
-      const ctx = canvas.getContext('2d')
-      Object.assign(canvas.style,{position:'absolute',left:(left-width*45/590)+'px',
-        top:(top-width*73/590)+'px',width:width*680/590+'px',height:width*220/590+'px'})
+      // The canvas uses the resting SVG's ink rectangle. Include the normal
+      // at each square-cut endpoint so a diagonal stroke has the right inset.
+      const pen = Number(logo.getAttribute('stroke-width'))
+      function inkBox(paths, lineWidth, sx=1, sy=1) {
+        let left=Infinity, right=-Infinity, top=Infinity, bottom=-Infinity
+        const r=lineWidth/2
+        for (const path of paths) {
+          let x=sx*path[0][0], y=sy*path[0][1], prevX=0, prevY=0
+          for (let i=1; i<path.length; i++) {
+            const u=sx*path[i][0], v=sy*path[i][1]
+            const dx=u-x, dy=v-y, len=hypot(dx,dy)
+            if (!len) continue
+            const rx=r*Math.abs(dy)/len, ry=r*Math.abs(dx)/len
+            left=Math.min(left, Math.min(x,u)-rx)
+            right=Math.max(right, Math.max(x,u)+rx)
+            top=Math.min(top, Math.min(y,v)-ry)
+            bottom=Math.max(bottom, Math.max(y,v)+ry)
+            // Round joins can protrude beyond both adjacent segments.
+            if (prevX*dx<0) {
+              if (dx>0) left=Math.min(left,x-r)
+              else right=Math.max(right,x+r)
+            }
+            if (prevY*dy<0) {
+              if (dy>0) top=Math.min(top,y-r)
+              else bottom=Math.max(bottom,y+r)
+            }
+            x=u; y=v; prevX=dx; prevY=dy
+          }
+        }
+        return {left,top, width:right-left, height:bottom-top}
+      }
+      const box=inkBox(word,pen)
+      const unit=width/590
+      const canvas=document.createElement('canvas')
+      const scale=Math.min(4,unit*devicePixelRatio*1.5)
+      canvas.width=Math.ceil(box.width*scale)
+      canvas.height=Math.ceil(box.height*scale)
+      Object.assign(canvas.style, {
+        position:'absolute', left:(left+(295+box.left)*unit)+'px',
+        top:(top+(37+box.top)*unit)+'px',
+        width:box.width*unit+'px', height:box.height*unit+'px'
+      })
       logo.after(canvas)
-      logo.style.visibility='hidden'
-      ctx.setTransform(scale,0,0,scale,canvas.width/2,canvas.height/2)
+      const ctx=canvas.getContext('2d')
+      ctx.setTransform(canvas.width/box.width,0,0,canvas.height/box.height,0,0)
       ctx.lineJoin='round'
-      // The opening and closing shapes share a baseline. Only the mark changes;
-      // the white field and subtitle stay stable through the colour cuts.
       const black = '#101010'
       const colors = ['#00dce5', '#f40098', '#ffe300']
       const duration = 3.8
-      ctx.lineCap = 'round'
-      function draw(points, color = black, fill = false) {
-        ctx.beginPath()
-        for (const [x,y] of points) ctx.lineTo(x,y)
-        if (fill) { ctx.fillStyle = color; ctx.fill() }
-        else { ctx.strokeStyle = color; ctx.stroke() }
+
+      // Fit the black drawing first. Colour accents can't move or resize it.
+      // Project coordinates, not the pen, to keep stroke weight uniform.
+      const strokes=[], layers=[]
+      function draw(points,color=black,fill=false,fixed=false) {
+        if (!fill && color===black) strokes.push(points)
+        layers.push({points,color,fill,fixed})
       }
-      function dash(x,y,w) {
-        draw([[x-w/2,y],[x+w/2,y]])
-      }
-      const centers = word.map(path => path.reduce((s,p)=>s+p[0],0)/path.length)
-      // Grow each stroke at its own location, starting near the middle.
-      function assemble(t) {
-        word.forEach((path,k)=>{
-          const h=smooth((t-.03-.013*Math.abs(k-12))/.39)
-          if(!h)return
-          ctx.globalAlpha=smooth(h*4)
-          draw(path.map(([x,y],i)=>[
-            h*x+(1-h)*(centers[k]+14*(samples[i]-.5)),
-            h*y
-          ]))
-        })
-        ctx.globalAlpha=1
+      function paint(weight) {
+        let sx=1, sy=1, bounds
+        for (let pass=0; pass<3; pass++) {
+          bounds=inkBox(strokes,weight,sx,sy)
+          if (pass<2) {
+            sx*=box.width/bounds.width
+            sy*=box.height/bounds.height
+          }
+        }
+        ctx.clearRect(0,0,box.width,box.height)
+        ctx.lineWidth=weight
+        for (const {points,color,fill,fixed} of layers) {
+          ctx.beginPath()
+          for (const [x,y] of points) {
+            if (fixed) ctx.lineTo(x-box.left,y-box.top)
+            else ctx.lineTo(sx*x-bounds.left,sy*y-bounds.top)
+          }
+          if (fill) {ctx.fillStyle=color;ctx.fill()}
+          else {ctx.strokeStyle=color;ctx.stroke()}
+        }
+        strokes.length=layers.length=0
       }
 
       // Keyed facets: x, y, base length, height, rotation and ink. A new
       // arrangement lands on each cut, with a short hold between hits.
       const facets = [
-        [[-238,12,82,12,-.23,2],[-98,-6,31,22,.4,1],[58,8,107,5,-.81,2],[175,-7,29,13,.2,0],[245,4,48,8,-.32,1]],
-        [[-211,-16,44,18,.35,0],[-71,15,53,9,-.6,2],[31,-34,116,6,.69,1],[92,6,27,31,-.6,2],[228,-4,49,18,.45,0]],
+        [[-238,12,82,12,-.23,2],[-98,-6,31,22,.4,1],[58,3,73,5,-.72,2],[175,-7,29,13,.2,0],[245,4,48,8,-.32,1]],
+        [[-211,-16,44,18,.35,0],[-71,15,53,9,-.6,2],[31,-4,82,6,.62,1],[92,6,27,31,-.6,2],[228,-4,49,18,.45,0]],
         [[-255,5,42,10,.42,0],[-103,-17,38,16,.03,2],[34,4,75,10,-.44,1],[169,-10,49,25,.24,0],[222,17,30,9,-.8,1]],
         [[-215,-15,54,17,-.15,1],[-57,-4,89,6,.5,0],[68,-15,71,25,-.2,2],[237,17,40,15,-1.2,1]],
         [[-263,7,31,11,-.75,2],[-106,21,45,12,-.37,1],[39,-13,86,8,.21,0],[165,-11,32,19,-1.45,2],[252,6,37,12,-.5,0]]
@@ -177,53 +221,58 @@
       function shards(index, strength) {
         for(const [x,y,w,h,r,c] of facets[index]){
           const corners = [[-w*.5,0],[w*.5,0],[w*.24,h]]
-          draw(corners.map(([a,b])=>[x+strength*(a*cos(r)-b*sin(r)),y+strength*(a*sin(r)+b*cos(r))]),colors[c],true)
+          draw(corners.map(([a,b])=>[x+strength*(a*cos(r)-b*sin(r)),.8*(y+strength*(a*sin(r)+b*cos(r)))]),colors[c],true,true)
         }
       }
+      // The reference starts separating strokes at 0.69 s, with a 6 ms
+      // stagger. Give each stroke a single swing on its way to the loop.
       function ribbon(t) {
-        const b = smooth((t-1.51)/.31)*(1-smooth((t-1.89)/.26))
-        ctx.lineWidth = 3.3-1.2*b
+        const b=smooth((t-.78)/.42)*(1-smooth((t-1.89)/.26))
+        const twist=3*(t-1.21)
         segments.forEach((seg,k)=>{
-          const q = smooth((t-1.42-.003*k)/.36)
-          const swing = sin(q*PI)*sin(.64*k+q)
-          const front=[], back=[], patch=[]
+          const q=smooth((t-.69-.006*k)/.38)
+          const lift=sin(q*PI)
+          const swing=lift*sin(4*k+2*q)
+          const front=[],back=[],patch=[]
           seg.forEach(([x,y,a],i)=>{
             const [wx,wy]=word[k][i]
-            const px=wx*(1-q)+q*x+10*swing
-            const py=wy*(1-q)+q*y+17*swing
-            const d=b*q*cos(a/2+3*(t-1.73)), dx=d*8*sin(a), dy=d*19
+            const px=wx*(1-q)+q*x+18*swing
+            const py=wy*(1-q)+q*y+36*swing
+            const d=b*q*cos(a/2+twist), dx=d*8*sin(a), dy=d*19
             front.push([px+dx,py+dy])
             back.push([px-dx,py-dy])
             patch.push([px-samples[i]*dx,py-samples[i]*dy])
           })
           const c=[3,12,20].indexOf(k)
-          if(c>=0 && b>0)draw(front.concat(patch.reverse()),colors[c],true)
+          if(c>=0 && b>0) draw(front.concat(patch.reverse()),colors[c],true)
+          if(q>0 && q<1 && k%4===1) {
+            const [x,y]=front[20]
+            draw([front[0],front[20],[x+10*lift,y+13*lift]],colors[k%3],true)
+          }
           draw(front)
-          if(b>0)draw(back)
+          if(b*q>0)draw(back)
         })
-        if(t<1.78) shards(t<1.56?0:t<1.67?1:2, smooth((t-1.42)/.065)*(1-smooth((t-1.68)/.10)))
-        // A single stepped accent at the crossing before the line breaks up.
-        if (t >= 2.16 && t < 2.34) {
-          const beat = t < 2.24 ? 0 : 1
-          const direction = beat ? -1 : 1
-          const strength = beat ? .54 : 1
-          for (const [x,y,i] of [[-200,-49,0],[0,0,2],[200,49,1]]) {
-            const h = (i===2 ? -20 : 16)*strength*direction
-            draw([[x-22*strength,y],[x+20*strength,y],[x+8,h+y]],colors[i],true)
+        if (t>1.42 && t<1.78) shards(t<1.56?0:t<1.67?1:2, smooth((t-1.42)/.065)*(1-smooth((t-1.68)/.10)))
+        // Keep the two hits on the inside of the lobes.
+        if (t>=2.16 && t<2.34) {
+          const strength = t<2.24 ? 1 : .54
+          for (const [x,y,i] of [[-200,-48,0],[0,0,2],[200,48,1]]) {
+            const h=(i===2 ? -20 : 16)*strength
+            draw([[x-22*strength,y],[x+20*strength,y],[x+8,y+(x>0?-h:h)]],colors[i],true)
           }
         }
-        // Brief coloured cuts follow the two lobes and their crossing.
-        if(t>1.76){
-          const amount=smooth((t-1.76)/.13)
+        if(t>1.18){
+          const amount=smooth((t-1.18)/.15)
           colors.forEach((color,i)=>{
             const phase=(t-1.98)*2.3+i*2*PI/3
             draw(samples.map(u=>{
               const a=phase+u*.30*amount
-              const [x,y]=curve(a), d=b*cos(a/2+3*(t-1.73))
+              const [x,y]=curve(a), d=b*cos(a/2+twist)
               return [x+d*8*sin(a), y+d*19]
             }),color)
           })
         }
+        return pen-1.2*b
       }
       // Each cell is an alternate geometric drawing of one letter.
       const forms = [
@@ -238,45 +287,46 @@
         [[-16,-16],[0,2],[16,-16],[-6,24]],
         [[-15,-15],[15,15],[2,0],[15,-15],[-15,15]]
       ]
-      function cells(phase, fold) {
-        forms.forEach((shape,i)=>{
-          const x=60*i-270
-          const a=phase*(i%2 ? -1 : 1)*PI/4
-          const p=shape.map(([u,v])=>[x+u*cos(a)-v*sin(a),(v*cos(a)+u*sin(a))*fold])
-          if ((i+phase)%3===0) draw(p.slice(0,3), colors[(i+2*phase)%3], true)
-          draw(p)
+      // Divide each geometric glyph into the same number of paths as
+      // its matching letter, so neither cut needs a row of placeholder bars.
+      function cell(shape,i,phase) {
+        const x=60*i-270
+        const a=phase*(i%2 ? -1 : 1)*PI/4
+        return shape.map(([u,v])=>[x+u*cos(a)-v*sin(a),v*cos(a)+u*sin(a)])
+      }
+      function fragments(phase) {
+        return forms.flatMap((shape,i)=>{
+          const p=cell(shape,i,phase), count=glyphs[name[i]].length
+          return Array.from({length:count},(_,j)=>samples.map(u=>{
+            const t=(j+u)*(p.length-1)/count
+            const n=Math.min(Math.floor(t),p.length-2), f=t-n
+            return p[n].map((v,axis)=>v*(1-f)+p[n+1][axis]*f)
+          }))
         })
       }
-      function resolve(t){
-        if(t<2.53){
-          const h=smooth((t-2.34)/.19)
-          segments.forEach((seg,k)=>{
-            const x=centers[k]
-            draw(seg.map(([px,py],i)=>[
-              px*(1-h)+(x+(samples[i]-.5)*26)*h,
-              py*(1-h)+h*(samples[i]-.5)*(k%2?27:-27)
-            ]))
-          })
+      const folded=fragments(2), unfolded=fragments(0)
+      function blend(from,to,h) {
+        from.forEach((path,k)=>draw(path.map(([x,y],i)=>[
+          x*(1-h)+to[k][i][0]*h, y*(1-h)+to[k][i][1]*h
+        ])))
+      }
+      function resolve(t) {
+        if(t<2.53) {
+          blend(segments,folded,smooth((t-2.34)/.19))
           shards(t<2.43?3:1,1)
-        }else if(t<2.67){
-          cells(t<2.60?2:1,1)
-          shards(2,.76)
-        }else if(t<2.80){
-          for(let k=0;k<25;k++)dash((k-12)*23,0,(k+(t<2.735?0:2))%5===0?16:.3)
-          shards(0,.67)
-        }else if(t<3.02){
-          const phase=t<2.87?3:t<2.95?1:0
-          cells(phase,.66+.34*smooth((t-2.80)/.08))
-          shards(phase+1,.72)
-        }else{
-          const h=smooth((t-3.02)/.25)
-          word.forEach((path,k)=>{
-            const x=centers[k]
-            draw(path.map(([px,py],i)=>{
-              const u=samples[i]-.5
-              return [px*h+(x+u*24)*(1-h),py*h+u*(k%2?29:-29)*(1-h)]
-            }))
+        } else if (t<3.02) {
+          const phase=t<2.60?2:t<2.67?1:t<2.735?0:t<2.80?-1:t<2.87?3:t<2.95?1:0
+          forms.forEach((shape,i)=>{
+            const p=cell(shape,i,phase)
+            if ((i+phase)%3===0) draw(p.slice(0,3), colors[(i+2*phase+3)%3], true)
+            draw(p)
           })
+          if (t<2.67) shards(2,.76)
+          else if (t<2.80) shards(0,.67)
+          else shards(phase+1,.72)
+        } else {
+          const h=smooth((t-3.02)/.25)
+          blend(unfolded,word,h)
           shards(4,1-h)
         }
       }
@@ -285,16 +335,18 @@
         const t=Math.max(0,(now-start)/1000)
         if(t>=duration){finish();return}
         frame.style.opacity=1-smooth((t-3.48)/.32)
-        caption.style.opacity=smooth((t-.3)/.28)
-        if(t>=3.27){
-          canvas.hidden=true
-          logo.style.visibility='visible'
-        } else {
-          ctx.clearRect(-350,-120,700,240)
-          ctx.lineWidth=3.3
-          if(t<1.42)assemble(t)
-          else if(t<2.34)ribbon(t)
-          else resolve(t)
+        captionLetters.forEach((letter,i)=>{
+          letter.style.opacity=smooth((t-.26-.02*i)/.12)
+        })
+        // Use the real SVG at both ends. Every letter has its final size
+        // and position from the first visible frame.
+        const moving=t>=.69 && t<3.27
+        logo.style.opacity=smooth(t/.38)
+        logo.style.visibility=moving?'hidden':'visible'
+        canvas.hidden=!moving
+        if(moving) {
+          if(t<2.34) paint(ribbon(t))
+          else {resolve(t);paint(pen)}
         }
         raf=requestAnimationFrame(tick)
       }
