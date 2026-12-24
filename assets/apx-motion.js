@@ -151,27 +151,18 @@
         draw([[x-w/2,y],[x+w/2,y]])
       }
       const centers = word.map(path => path.reduce((s,p)=>s+p[0],0)/path.length)
-      // Hold the opening dots before growing the strokes into the logo.
+      // Grow each stroke at its own location, starting near the middle.
       function assemble(t) {
-        if (t < .30) {
-          dash(-103,0,23); dash(0,0,.1); dash(103,0,23)
-          return
-        }
         word.forEach((path,k)=>{
-          const x = centers[k]
-          const seed = k===7 || k===12 || k===17
-          const delay = seed ? .30 : .31+.16*Math.abs(x)/290+.045*(k%3)
-          const h = smooth((t-delay)/.60)
-          if (!h && !seed) return
-          const turn = (seed ? sin(h*PI) : 1-h)*(k%2 ? 1 : -1)*1.32
-          const size = h*(1+.14*sin(PI*h))
-          const cx = seed ? (k-12)*20.6*(1-h)+x*h : x*(.58+.42*h)
-          draw(path.map(([px,py],j)=>{
-            const dx = (px-x)*size + (samples[j]-.5)*(1-h)*(seed ? (k===12 ? .1 : 23) : (k%3 ? 11 : 1))
-            const dy = py*size
-            return [cx+dx*cos(turn)-dy*sin(turn), dx*sin(turn)+dy*cos(turn)]
-          }))
+          const h=smooth((t-.03-.013*Math.abs(k-12))/.39)
+          if(!h)return
+          ctx.globalAlpha=smooth(h*4)
+          draw(path.map(([x,y],i)=>[
+            h*x+(1-h)*(centers[k]+14*(samples[i]-.5)),
+            h*y
+          ]))
         })
+        ctx.globalAlpha=1
       }
 
       // Keyed facets: x, y, base length, height, rotation and ink. A new
@@ -294,7 +285,7 @@
         const t=Math.max(0,(now-start)/1000)
         if(t>=duration){finish();return}
         frame.style.opacity=1-smooth((t-3.48)/.32)
-        caption.style.opacity=smooth((t-.76)/.38)
+        caption.style.opacity=smooth((t-.3)/.28)
         if(t>=3.27){
           canvas.hidden=true
           logo.style.visibility='visible'
