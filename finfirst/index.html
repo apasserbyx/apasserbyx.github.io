@@ -3,85 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="首创观察，经济金融与财政改革的首创、试点案例索引。">
-<title>首创观察 · 经济金融创新案例库</title>
-<link rel="stylesheet" href="./style.css?v=coverage-1">
-<script defer src="./seed.js?v=coverage-1"></script>
-<script defer src="./app.js?v=coverage-2"></script>
-
+<meta name="robots" content="noindex,follow">
+<title>首创观察已迁移</title>
+<link rel="canonical" href="https://apasserbyx.github.io/finfirst-observer/">
+<style>body{margin:0 auto;padding:12vh 6vw;max-width:36rem;font:16px/1.8 Arial,"Microsoft YaHei",sans-serif;color:#111}h1{line-height:1.25}a{color:inherit}</style>
+<script>location.replace('https://apasserbyx.github.io/finfirst-observer/' + location.search + location.hash);</script>
 </head>
 <body>
-<a class="skip" href="#library">跳到案例库</a>
-<header class="header">
- <div class="wrap bar">
-   <a class="brand" href="/finfirst/"><span class="brand-mark" aria-hidden="true">Ｆ</span><span>首创观察<span class="brand-sub">FINFIRST / 创新情报</span></span></a>
-   <a class="home" href="/">apasserbyx <span aria-hidden="true">↗</span></a>
- </div>
- <nav class="nav wrap" aria-label="首创观察导航"><a href="#today">今日动态</a><a href="/finfirst/reports/">日报</a><a href="#auto-detail">自动详解</a><a href="#coverage">原文覆盖</a><a href="#library">案例库</a><a href="#topics">专题</a><a href="#overview">数据概览</a><button id="favorites-nav" title="查看全部日期收藏">我的收藏 <span id="favorite-count">0</span></button></nav>
-</header>
-<main class="wrap">
-<section class="hero" id="today" aria-labelledby="title">
- <div><p class="eyebrow">FINFIRST BRIEFING <span> / </span> 经济 · 金融 · 财政</p><h1 id="title">发现创新，<span>追溯来源。</span></h1><p>持续观察金融创新、财政改革与先行试点，保留报道来源与口径，辅助研究和案例整理。</p></div>
- <div class="hero-status"><div class="status-dot"></div><div><strong id="sync">正在读取案例索引…</strong><p id="sync-detail" role="status">先展示精选案例，自动索引加载后同步更新。</p></div></div>
-</section>
-<section class="stats" id="overview" aria-label="数据概览">
- <div><span>今日发布线索</span><strong id="today-count">–</strong><small>北京时间 · 日精度</small></div>
- <div><span>近7天发布线索</span><strong id="week-count">–</strong><small>含自动候选</small></div>
- <div><span>案例与线索</span><strong id="all-count">–</strong><small id="verified-count">人工精选与待核线索</small></div>
- <div><span>索引来源名称</span><strong id="source-count">–</strong><small>按展示数据去重</small></div>
-</section>
-<section class="coverage-board" id="coverage" aria-labelledby="coverage-title">
- <div class="coverage-heading"><div><p class="eyebrow dark">SOURCE COVERAGE</p><h2 id="coverage-title">原文覆盖 · 真实对照</h2></div><span id="coverage-status" class="coverage-status" role="status">正在读取覆盖记录…</span></div>
- <p class="note">以固定基线 92 条报道做对照；新发现的滚动索引另计。同报道发布方链接核验、HTTP 成功和实际读取到有定位依据的正文信息是不同指标，不能相互替代。</p>
- <div class="coverage-metrics" aria-label="固定基线原文覆盖">
-  <div><span>基线可尝试</span><strong>15 / 92</strong><small>起始可尝试（约16.3%），不等于已读</small></div>
-  <div><span>当前可尝试</span><strong id="coverage-eligible">未知</strong><small id="coverage-target">目标25（计划值，不是已核数量）</small></div>
-  <div><span>实际成功读取</span><strong id="coverage-readable">未知</strong><small>确实读取公开正文，非HTTP成功</small></div>
-  <div><span>待尝试／处理</span><strong id="coverage-queued">未知</strong><small>按固定基线对照</small></div>
- </div>
- <div class="coverage-split">
-  <div><h3>固定基线 · 最近一轮</h3><p class="note" id="coverage-run">未取得本轮记录。</p><div id="coverage-reasons" class="coverage-reasons"></div></div>
-  <div><h3>滚动全库 · 独立统计</h3><p class="note" id="coverage-rolling">尚无滚动索引覆盖记录。</p><p class="note" id="coverage-link-run">同报道发布方链接核验与正文读取分别记录。</p></div>
- </div>
- <p class="note">北京时间 07:00、12:00、18:00 计划采集；各班次第 37 分钟检查是否需要补采，不保证准点发布。<a href="./last-run.json">最近采集时间和真实触发记录</a> · <a href="https://github.com/apasserbyx/apasserbyx.github.io/actions/workflows/finfirst.yml?query=event%3Aschedule">定时任务历史</a></p>
- <details class="coverage-detail"><summary>查看固定基线逐条原因与原文入口</summary><div id="coverage-records"></div></details>
- <p class="note">覆盖统计不改变原报道的日期或收藏地址；核验成功的发布方入口可在每条卡片打开，旧聚合入口仍保留。</p>
-</section><div class="dashboard">
- <section class="library" id="library">
-  <div class="section-head"><div><p class="eyebrow dark">CASE LIBRARY</p><h2>创新案例库</h2></div><button class="primary" id="download">导出 CSV <span aria-hidden="true">↓</span></button></div>
-  <div class="filter-panel">
-   <label class="search-label" for="q">关键词检索</label><input id="q" type="search" placeholder="搜索机构、地区、创新关键词" autocomplete="off">
-   <div class="date-toolbar" aria-label="按发布日期浏览">
-   <div class="date-basis" role="group" aria-label="日期口径"><button id="basis-publication" type="button" aria-pressed="true">按发布日期</button><button id="basis-discovery" type="button" aria-pressed="false">按收录时间（新发现）</button></div><div class="date-presets" role="group" aria-label="日期快捷选择"><button type="button" id="date-today" aria-pressed="true">今天</button><button type="button" id="date-yesterday" aria-pressed="false">昨天</button><button type="button" id="date-week" aria-pressed="false">近7天</button><button type="button" id="date-all" aria-pressed="false">全部</button><button type="button" id="date-unknown" aria-pressed="false">日期待核</button></div>
-   <div class="date-selection"><button type="button" id="date-prev" aria-label="前一天">‹</button><label for="date-picker">选发布日期</label><input type="date" id="date-picker"><button type="button" id="date-next" aria-label="后一天">›</button><button type="button" id="date-share">复制筛选链接</button></div>
-   <p class="note" id="date-hint">按北京时间真实发布日期查看，同一天的线索集中展示；未确认日期不会混入。</p>
-   <p id="discovery-scope" class="note"></p><p id="share-status" class="note" role="status" hidden></p>
-   </div>
-   <div class="filters">
-    <label>内容类型<select id="content-type"><option value="">全部内容</option><option value="policy">政策文件及相关</option><option value="policy_document">政策原文</option><option value="policy_explainer">政策解读与相关报道</option><option value="case_report">案例与报道</option></select></label>
-    <label>领域<select id="domain"><option value="">全部领域</option><option>金融</option><option>财政</option><option>经济</option></select></label>
-    <label>创新口径<select id="kind"><option value="">全部口径</option><option value="first">首创与率先</option><option value="pilot">试点探索</option></select></label>
-    <label>来源质量<select id="quality"><option value="">全部线索</option><option value="verified">已核原文＋简介</option><option value="manual">精选案例</option><option value="direct">发布者链接</option><option value="pending">需核对（含缺简介）</option></select></label>
-   </div>
-  </div>
-  <div class="results-head"><div class="tabs" role="group" aria-label="查看类型"><button id="view-all" aria-pressed="true">全部</button><button id="view-curated" aria-pressed="false">精选</button><button id="view-favorites" aria-pressed="false">收藏</button></div><div class="sort"><label for="sort">排序</label><select id="sort"><option value="new">最新优先</option><option value="curated">精选优先</option></select></div></div>
-  <section class="quality-board" aria-label="本次筛选来源质量">
-   <div><h3>阅读质量 <span id="quality-scope">当前日期与筛选条件</span></h3><div class="quality-numbers"><strong id="ready-count">–</strong><span>可读</span><strong id="pending-count">–</strong><span>需核对</span><span id="quality-denominator"></span></div></div>
-   <button class="primary" type="button" id="verified-toggle" aria-pressed="false">仅看已核＋有简介</button>
-   <p class="note">可读指已核发布者链接且有可用简介；不代表独立认定首创。需核对包括聚合线索、缺简介或未核链接。</p>
-  </section><section class="event-panel" id="event-panel" aria-label="归并事件来源详情" hidden></section><section class="event-panel" id="report-detail-panel" aria-label="单篇案例自动详解" hidden></section><p id="count" role="status"></p>
-  <div id="list"></div>
-  <div class="load"><button id="load-more" hidden>加载更多</button></div>
-  <noscript><p>浏览案例需启用 JavaScript。可通过来源检索公开报道。</p></noscript>
- </section>
- <aside class="sidebar">
-  <section class="side-card" id="auto-detail"><div class="side-title"><span class="eyebrow dark">SOURCE DETAILS</span><h2>自动详解</h2></div><p class="note">按公开原文自动提取信息和段落位置，不是 AI 独立认定、人工校对或首创认证。下方为跨日期已有内容，不改变当前日期筛选。</p><p class="note" id="detail-index-status" role="status">正在读取详解索引…</p><div id="detail-picks"></div></section>
-  <section class="side-card"><div class="side-title"><span class="eyebrow dark">EDITOR'S PICK</span><h2>近期可读精选</h2></div><p class="note">与当前日期范围一致，优先展示有已核链接和简介的案例。</p><div id="picks"></div></section>
-  <section class="side-card" id="topics"><div class="side-title"><span class="eyebrow dark">TOPICS</span><h2>热门专题</h2></div><p class="note">点击关键词，在当前日期范围检索案例。</p><div id="topic-list"></div></section>
-  <section class="side-card"><div class="side-title"><span class="eyebrow dark">SOURCES</span><h2>来源健康</h2></div><p id="source-status" class="note">等待索引状态</p><div id="health-overview" class="health-overview"></div><details><summary>查看渠道与逐源状态</summary><div id="source-list"></div></details><div class="divider"></div><p class="note">继续查找当天报道：</p><a class="external" href="https://www.bing.com/search?q=金融+%22全国首单%22&amp;filters=ex1%3a%22ez1%22" target="_blank" rel="noopener noreferrer">金融全国首单 ↗</a><a class="external" href="https://www.bing.com/search?q=财政+%22全国首创%22&amp;filters=ex1%3a%22ez1%22" target="_blank" rel="noopener noreferrer">财政全国首创 ↗</a></section>
- </aside>
-</div>
-<footer><p><strong>首创观察</strong> · 公共报道与创新案例索引</p><p>“全国首创”等沿用来源报道口径，未经独立认定。首页发布统计仅含已确认发布日期；按收录时间展示新发现的单篇报道，而非事件首次发生或今天发布。未核实日期归入日期待核。政策报道发布日期不等于文件印发日期；自动线索与来源摘录非核实结论，非投资建议。收藏仅保存在当前浏览器。</p><a href="/">返回apasserbyx</a></footer>
-</main>
+<h1>首创观察已迁移</h1>
+<p>旧入口已迁移至独立站点。若未自动跳转，请访问新地址：</p>
+<p><a href="https://apasserbyx.github.io/finfirst-observer/">打开首创观察 ↗</a></p>
+<noscript><p>浏览器未启用 JavaScript；上方链接保留原页面路径。如原网址含查询参数或页内定位，可将问号或井号开头的后缀附在新网址后。</p></noscript>
 </body>
 </html>

@@ -45,7 +45,7 @@
   let active = false
 
   function play() {
-    if (active || reduced.matches || !Element.prototype.animate || !window.HTMLDialogElement) return
+    if (active || reduced.matches || !window.HTMLDialogElement) return
     const frame = document.createElement('dialog')
     frame.setAttribute('aria-label', 'apasserbyx 开场动画')
     frame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:0;overflow:hidden;background:#fff;color:#101010;cursor:pointer'
@@ -60,9 +60,10 @@
     frame.append(logo, caption, skip)
     document.body.append(frame)
 
-    let timer
+    let timer, raf
     function finish() {
       clearTimeout(timer)
+      cancelAnimationFrame(raf)
       window.removeEventListener('pagehide', finish)
       window.removeEventListener('resize', finish)
       reduced.removeEventListener('change', finish)
@@ -87,32 +88,112 @@
       const left = align ? hero.left : (innerWidth - width) / 2
       const top = align ? hero.top : (innerHeight - width * .17) / 2
       Object.assign(logo.style, { position:'absolute', left:left+'px', top:top+'px', width:width+'px' })
-      Object.assign(caption.style, { left:left+'px', top:top+width*.15+'px', width:width+'px' })
+      const label = align && document.querySelector('.wordmark p')?.getBoundingClientRect()
+      Object.assign(caption.style, { left:left+'px', top:(label ? label.top : top+width*.17)+'px', width:width+'px' })
 
-      const ink = ['#00cee3', '#f10095', '#ffd500']
-      logo.querySelectorAll('path').forEach((part, i) => {
-        part.style.transformBox = 'fill-box'
-        part.style.transformOrigin = 'center'
-        part.style.strokeDasharray = '1 1'
-        const angle = i * 2.4
-        const dx = Math.round(27 * Math.cos(angle))
-        const dy = Math.round(33 * Math.sin(angle))
-        const turn = (i % 2 ? -1 : 1) * (60 + (i * 47) % 140)
-        const scatter = 'translate('+dx+'px,'+dy+'px) rotate('+turn+'deg)'
-        const rest = {transform:'none', stroke:'#101010', strokeDashoffset:'0'}
-        const start = (i * 13 % 29) / 100
-        part.animate([
-          {offset:0, opacity:0, strokeDashoffset:'1', transform:scatter},
-          {offset:.06+start, opacity:1, strokeDashoffset:'.94', transform:scatter},
-          {offset:.40+start*.16, ...rest},
-          {offset:.53+start*.12, ...rest},
-          {offset:.67+start*.19, ...rest, transform:scatter, stroke:i%3 ? '#101010' : ink[(i/3)%3]},
-          {offset:.95+start*.15, ...rest},
-          {offset:1, ...rest}
-        ].map(step => ({...step, easing:'cubic-bezier(.35,0,.15,1)'})), {duration:2920, fill:'both'})
+      // B: split the current glyphs into equal-length portions of the ribbon.
+      const {sin,cos,PI,hypot} = Math
+      const smooth = x => {
+        x = Math.max(0, Math.min(x, 1))
+        return x*x*(3-2*x)
+      }
+      const curve = a => [283*sin(a),49*sin(2*a)]
+      const samples = Array.from({length:41}, (_,i) => i/40)
+      const byX = (a,b) => a.reduce((s,p)=>s+p[0],0)-b.reduce((s,p)=>s+p[0],0)
+      const word = Array.from(logo.children).flatMap((group,i) =>
+        Array.from(group.children, path => {
+          const len = path.getTotalLength()
+          return samples.map(u => {
+            const p = path.getPointAtLength(u*len)
+            return [p.x+60*i-290,p.y-37]
+          })
+        })).sort(byX)
+      const arc = [0], step = 2*PI/4096
+      for (let i=1;i<=4096;i++) {
+        const [x,y] = curve(i*step), [a,b] = curve((i-1)*step)
+        arc.push(arc[i-1]+hypot(x-a,y-b))
+      }
+      let idx = 1
+      const segments = word.map((_,k)=>samples.map(u=>{
+        const distance = (k+.018+.964*u)/word.length*arc[4096]
+        while (arc[idx]<distance) idx++
+        const a = step*(idx-1+(distance-arc[idx-1])/(arc[idx]-arc[idx-1]))
+        return [...curve(a),a]
+      })).sort(byX)
+      segments.forEach((seg,k)=>{
+        const [x,y]=seg[0], w=word[k]
+        if(hypot(w[0][0]-x,w[0][1]-y)>hypot(w[40][0]-x,w[40][1]-y)) w.reverse()
       })
-      caption.animate([{opacity:0},{opacity:1,offset:.17},{opacity:1,offset:.85},{opacity:0}], {delay:1270, duration:2160, fill:'both'})
-      frame.animate([{opacity:1},{opacity:0}], {delay:3330,duration:320,fill:'forwards'}).onfinish = finish
+      const canvas = document.createElement('canvas')
+      const scale = Math.min(4,width/590*devicePixelRatio*1.5)
+      canvas.width = Math.ceil(680*scale)
+      canvas.height = Math.ceil(220*scale)
+      const ctx = canvas.getContext('2d')
+      Object.assign(canvas.style,{position:'absolute',left:(left-width*45/590)+'px',
+        top:(top-width*73/590)+'px',width:width*680/590+'px',height:width*220/590+'px'})
+      logo.after(canvas)
+      logo.style.visibility='hidden'
+      ctx.setTransform(scale,0,0,scale,canvas.width/2,canvas.height/2)
+      ctx.lineJoin='round'
+      const colors=['#00c9e4','#fa0084','#ffdb00']
+      function draw(points,color,fill=false){
+        ctx.beginPath()
+        for(const [x,y] of points) ctx.lineTo(x,y)
+        if(fill){ctx.fillStyle=color;ctx.fill()}
+        else{ctx.strokeStyle=color;ctx.stroke()}
+      }
+      const start=performance.now()
+      function tick(now){
+        const t=Math.max(0,(now-start)/1000)
+        if(t>=2.8){finish();return}
+        frame.style.opacity=1-smooth((t-2.46)/.34)
+        caption.style.opacity=smooth((t-.3)/.28)
+        if(t>=2.55){
+          canvas.hidden=true
+          logo.style.visibility='visible'
+        } else {
+          ctx.clearRect(-350,-120,700,240)
+          const b=smooth((t-.80)/.46)*(1-smooth((t-1.32)/.48))
+          ctx.lineWidth=3.3-1.2*b
+          segments.forEach((seg,k)=>{
+            const h=smooth((t-.03-.013*Math.abs(k-12))/.39)
+            if(!h)return
+            ctx.globalAlpha=smooth(h*4)
+            const q=smooth((t-.54-.005*k)/.60)*(1-smooth((t-1.82-.005*(24-k))/.60))
+            const swing=sin(q*PI)*sin(.52*k+1.4*q)
+            const w=word[k], center=w.reduce((s,p)=>s+p[0],0)/w.length
+            const front=[], back=[], patch=[]
+            seg.forEach(([x,y,a],i)=>{
+              const u=samples[i]
+              const px=(h*w[i][0]+(1-h)*(center+14*(u-.5)))*(1-q)+q*x+6*swing
+              const py=h*w[i][1]*(1-q)+q*y+11*swing
+              const d=b*q*cos(a/2+3*(t-1.2)), dx=d*8*sin(a),dy=d*19
+              front.push([px+dx,py+dy])
+              back.push([px-dx,py-dy])
+              patch.push([px-u*dx,py-u*dy])
+            })
+            const c=[3,12,20].indexOf(k)
+            if(c>=0 && b>0) draw(front.concat(patch.reverse()),colors[c],true)
+            draw(front,'#101010');ctx.globalAlpha=1
+            if(b>0){ctx.globalAlpha=smooth(b*5);draw(back,'#101010');ctx.globalAlpha=1}
+            if(q>0 && q<1 && k%4===1){
+              ctx.globalAlpha=sin(PI*q)**2
+              const [x,y]=front[20]
+              draw([front[0],front[20],[x+9*sin(q*PI),y+12*sin(q*PI)]],colors[k%3],true)
+              ctx.globalAlpha=1
+            }
+          })
+          if(t>1.05 && t<2.04)colors.forEach((color,i)=>{
+            draw(samples.map(u=>{
+              const a=(t-1.15)*3.4+i*2.094+u*.29*smooth((t-1.05)/.25)*smooth((2.04-t)/.15)
+              const [x,y]=curve(a), d=b*cos(a/2+3*(t-1.2))
+              return [x+d*8*sin(a),y+d*19]
+            }),color)
+          })
+        }
+        raf=requestAnimationFrame(tick)
+      }
+      tick(start)
     } catch {
       finish()
     }

@@ -22,11 +22,11 @@ jobs:
               with urllib.request.urlopen(f'https://api.github.com/users/apasserbyx/repos?type=owner&per_page=100&page={page}', timeout=15) as res:
                   batch = json.load(res)
               for r in batch:
-                  if r['private'] or r['archived'] or r['fork'] or r['disabled'] or 'blog-hidden' in r['topics']:
+                  if r['private'] or r['disabled'] or 'blog-hidden' in r['topics']:
                       continue
-                  if r['name'] in ('apasserbyx.github.io', 'apasserbyx', 'desktop-tutorial', 'pratice') or r['name'].startswith('skills-'):
+                  if r["name"] == "apasserbyx.github.io":
                       continue
-                  items.append({k:r[k] for k in ('name','language','description','pushed_at','stargazers_count','size')})
+                  items.append({k:r[k] for k in ('name','language','description','pushed_at','stargazers_count','size','homepage','fork')})
               if len(batch) < 100:
                   break
           items.sort(key=lambda r:r['pushed_at'] or '', reverse=True)

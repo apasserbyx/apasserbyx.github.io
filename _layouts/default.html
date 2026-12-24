@@ -47,7 +47,7 @@
     <div class="results"></div>
   </dialog>
   <template id="directory">
-    <a href="/finfirst/" data-type="项目" data-terms="金融 财政 经济 全国首创 试点 日报 周报">首创观察</a>
+    <a href="https://apasserbyx.github.io/finfirst-observer/" data-type="项目" data-terms="金融 财政 经济 全国首创 试点 日报 周报">首创观察</a>
 
     {% for project in site.data.projects %}<a href="/projects/#{{ project.repo }}" data-type="项目" data-terms="{{ project.tech }} {{ project.about }}">{{ project.name }}</a>{% endfor %}
     {% for post in site.posts %}<a href="{{ post.url }}" data-path="{{ post.path | escape }}" data-type="{% if post.sample %}示例{% else %}文章{% endif %}" data-terms="{{ post.topic | escape }} {{ post.description | escape }}">{{ post.title | escape }}</a>{% endfor %}

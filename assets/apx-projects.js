@@ -17,6 +17,7 @@ function select(n, update = true) {
   const row = rows[active]
   rows.forEach(a => a.removeAttribute('aria-current'))
   row.setAttribute('aria-current','true')
+  if (update && !matchMedia("(max-width:760px)").matches) row.scrollIntoView({block:"nearest"})
   if (list.scrollHeight > list.clientHeight) {
     const shift = row.getBoundingClientRect().top - list.getBoundingClientRect().top
     if (shift < 0 || shift + row.offsetHeight > list.clientHeight) list.scrollTop += shift - list.clientHeight / 2
@@ -25,12 +26,14 @@ function select(n, update = true) {
   const title = document.createElement('span')
   title.className = 'px-title'
   title.textContent = row.textContent
+  if(row.id==='finfirst') title.setAttribute('data-cn','')
   const size = row.textContent.length
   if (size > 17) title.style.fontSize = size > 50 ? '4cqw' : '7cqw'
   const strip = document.createElement('span')
   strip.className = 'px-strip'
   strip.textContent = row.dataset.label
   get('.px-open').replaceChildren(title, strip)
+  get('.px-open').href = row.href
   count()
   if (update) history.replaceState(history.state, '', '#' + encodeURIComponent(row.id))
 }
@@ -40,7 +43,7 @@ function details() {
   get('.px-panel p').textContent = row.dataset.desc
   get('.px-panel div').textContent = row.dataset.tech
   const link = get('.px-panel a')
-  link.href = row.href
+  link.href = row.dataset.source || row.href
   link.textContent = row.id === 'finfirst' ? '打开首创观察 ↗' : 'GitHub ↗'
   panel.showModal()
 }
@@ -48,20 +51,22 @@ function fromHash() {
   const target = rows.findIndex(row => row.id === hash())
   select(Math.max(0,target),false)
 }
+const direct = document.createElement('a')
+direct.className = 'px-open'
+direct.style.cssText='display:block;width:88%;margin:auto;min-width:0'
+get('.px-open').replaceWith(direct)
 stage.hidden = false
 fromHash()
 window.addEventListener('hashchange',fromHash)
 prev.onclick = () => select(active-1)
 next.onclick = () => select(active+1)
-open.onclick = get('.px-open').onclick = details
-list.addEventListener('click', e => {
+open.onclick = details
+function preview(e) {
   const n = rows.indexOf(e.target)
-  if (n < 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
-  e.preventDefault()
-  if (active === n) return details()
-  select(n)
-  if (matchMedia('(max-width:760px)').matches) stage.scrollIntoView({block:'nearest'})
-})
+  if(n >= 0 && n !== active) select(n,false)
+}
+list.addEventListener('pointerover', e => { if(e.pointerType === 'mouse') preview(e) })
+list.addEventListener('focusin',preview)
 document.addEventListener('keydown', e => {
   if (e.defaultPrevented || document.querySelector('dialog[open]') || e.altKey || e.ctrlKey || e.metaKey || e.target.closest('input,textarea,select,[contenteditable]')) return
   if (!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) return
@@ -70,12 +75,6 @@ document.addEventListener('keydown', e => {
   select(active + (['ArrowRight','ArrowDown'].includes(e.key) ? 1 : -1))
   if (list.contains(e.target)) rows[active].focus({preventScroll:true})
 })
-let wheelTime = 0
-stage.addEventListener('wheel', e => {
-  if (e.ctrlKey || matchMedia('(max-width:760px)').matches || Math.abs(e.deltaY) < 12 || performance.now()-wheelTime < 540) return
-  wheelTime = performance.now()
-  select(active+Math.sign(e.deltaY))
-}, {passive:true})
 let start
 stage.addEventListener('touchstart', e => { start = e.touches.length===1 ? e.touches[0] : null }, {passive:true})
 stage.addEventListener('touchend', e => {
@@ -86,25 +85,48 @@ stage.addEventListener('touchend', e => {
 }, {passive:true})
 
 async function repositories() {
-  for (const url of ['https://api.github.com/users/apasserbyx/repos?sort=pushed&per_page=100', '/assets/repos.json']) {
-    try {
-      const r = await fetch(url, {signal:AbortSignal.timeout(5000), credentials:'omit'})
-      if (!r.ok) continue
-      const data = await r.json()
-      if (Array.isArray(data)) return data
-    } catch { /* Static selections work even offline. */ }
+  const read = async url => {
+    const res = await fetch(url,{credentials:'omit'})
+    if(!res.ok) throw Error()
+    const data = await res.json()
+    if (!Array.isArray(data)) throw Error()
+    return data
   }
-  return []
+  const snapshot = read('/assets/repos.json').catch(()=>[])
+  const live = async () => {
+    const all = []
+    for(let page=1;page<=20;page++){
+      const batch = await read('https://api.github.com/users/apasserbyx/repos?type=owner&sort=pushed&per_page=100&page='+page)
+      all.push(...batch)
+      if(batch.length<100)break
+    }
+    return all
+  }
+  try {
+    const data = await Promise.race([live(),new Promise(resolve=>setTimeout(()=>resolve(null),1800))])
+    return data?.length ? data : snapshot
+  } catch { return snapshot }
 }
 repositories().then(items => {
   for (const repo of items) {
     if (!repo || !/^[\w.-]{1,100}$/.test(repo.name || '') || /^\.+$/.test(repo.name) ||
-        repo.private || repo.archived || repo.fork || repo.disabled || repo.size === 0 ||
-        /^(apasserbyx|desktop-tutorial|skills-.*|pratice|practice|test)$/i.test(repo.name) ||
-        repo.topics?.includes('blog-hidden')) continue
+        repo.private || repo.disabled || repo.name.toLowerCase() === 'finfirst-observer' || repo.topics?.includes('blog-hidden')) continue
     const tech = [repo.language, repo.pushed_at?.slice(0,10), Number.isFinite(repo.stargazers_count) ? '★ '+repo.stargazers_count : ''].filter(Boolean).join('   /   ')
     const existing = rows.find(a => a.id.toLowerCase() === repo.name.toLowerCase())
+    function destination(a) {
+      if (a.id === 'finfirst') return
+      if (a.id === 'apasserbyx.github.io') { a.dataset.source = a.href; a.href = '/'; return }
+      if (repo.fork || !repo.homepage) return
+      try {
+        const url = new URL(repo.homepage)
+        if (url.protocol === 'https:' && !url.username && !url.password) {
+          a.dataset.source = a.href
+          a.href = url.href
+        }
+      } catch {}
+    }
     if (existing) {
+      destination(existing)
       if (tech && existing.id !== 'finfirst') existing.dataset.tech = tech
       continue
     }
@@ -115,9 +137,11 @@ repositories().then(items => {
     a.dataset.label = repo.language || 'GitHub'
     a.dataset.tech = tech || 'GitHub'
     a.dataset.desc = repo.description || '在 GitHub 查看项目文档与源代码。'
+    destination(a)
     list.append(a)
     rows.push(a)
   }
+  direct.href = rows[active].href
   if (hash() && hash() !== rows[active].id && rows.some(a => a.id === hash())) fromHash()
   count()
 })
