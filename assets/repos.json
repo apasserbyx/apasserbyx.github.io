@@ -2,20 +2,20 @@
   {
     "name": "potato",
     "language": "Kotlin",
-    "description": "类似番茄钟的手机app",
-    "pushed_at": "2026-12-31T07:30:37Z",
+    "description": "能够双端同步使用的番茄钟软件",
+    "pushed_at": "2026-12-31T14:33:03Z",
     "stargazers_count": 0,
-    "size": 1989,
-    "homepage": null,
+    "size": 18353,
+    "homepage": "https://apasserbyx.github.io/potato/",
     "fork": false
   },
   {
     "name": "finfirst-observer",
     "language": "HTML",
     "description": "金融财政观察新事物",
-    "pushed_at": "2026-12-31T03:25:48Z",
+    "pushed_at": "2026-12-31T11:56:21Z",
     "stargazers_count": 0,
-    "size": 4404,
+    "size": 4646,
     "homepage": null,
     "fork": false
   },
