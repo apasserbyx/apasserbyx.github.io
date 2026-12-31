@@ -41,12 +41,7 @@
       "group": "",
       "source": "https://github.com/apasserbyx/game",
       "target": "https://apasserbyx.github.io/game/",
-      "action": "visit",
-      "image": {
-        "path": "/assets/studio-projects/cfe4a3d1ba302b076094a86d5499004b1307dfd07fdc5f85c9098c74443897e6.png",
-        "fit": "cover",
-        "alt": "奶娃游戏"
-      }
+      "action": "visit"
     },
     {
       "id": "Ad-blocking",
