@@ -32,7 +32,7 @@
     {
       "id": "game",
       "repo": "game",
-      "title": "奶娃游戏",
+      "title": "游戏实验室",
       "label": "GitHub",
       "tech": "GitHub",
       "description": "游戏测试",
@@ -41,7 +41,7 @@
       "group": "",
       "source": "https://github.com/apasserbyx/game",
       "target": "https://apasserbyx.github.io/game/",
-      "action": "source",
+      "action": "visit",
       "image": {
         "path": "/assets/studio-projects/cfe4a3d1ba302b076094a86d5499004b1307dfd07fdc5f85c9098c74443897e6.png",
         "fit": "cover",
