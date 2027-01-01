@@ -1,22 +1,22 @@
 [
   {
+    "name": "finfirst-observer",
+    "language": "HTML",
+    "description": "金融财政观察新事物",
+    "pushed_at": "2027-01-01T03:32:11Z",
+    "stargazers_count": 0,
+    "size": 4886,
+    "homepage": null,
+    "fork": false
+  },
+  {
     "name": "potato",
     "language": "Kotlin",
-    "description": "能够双端同步使用的番茄钟软件",
+    "description": "🥔 Potato ｜ 一款支持 Android 与 Windows 本地双向同步的番茄钟与习惯养成软件，集专注计时、任务管理、习惯打卡和数据统计于一体。无需账号，无需云端，支持离线使用。",
     "pushed_at": "2026-12-31T14:33:03Z",
     "stargazers_count": 0,
     "size": 18353,
     "homepage": "https://apasserbyx.github.io/potato/",
-    "fork": false
-  },
-  {
-    "name": "finfirst-observer",
-    "language": "HTML",
-    "description": "金融财政观察新事物",
-    "pushed_at": "2026-12-31T11:56:21Z",
-    "stargazers_count": 0,
-    "size": 4646,
-    "homepage": null,
     "fork": false
   },
   {
